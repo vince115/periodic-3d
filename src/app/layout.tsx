@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Lato } from "next/font/google";
+import { SITE_ORIGIN } from "@/lib/seo";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
@@ -17,10 +18,8 @@ const lato = Lato({
   preload: false,
 });
 
-export const metadata: Metadata = {
-  title: "Periodic 3D｜互動式元素週期表",
-  description: "繁體中文互動式元素週期表：118 種元素的原子量、分類、電子排布與殼層分布。",
-};
+/** Titles, descriptions and canonical addresses belong to the pages (src/lib/seo.ts). */
+export const metadata: Metadata = { metadataBase: new URL(SITE_ORIGIN) };
 
 export const viewport: Viewport = {
   themeColor: [

@@ -37,3 +37,8 @@ jobs:
       - run: npm ci --prefix tools/deploy
       - name: Validate the Cloudflare configuration
         run: npm run deploy:check
+      - name: Crawl the built site on the local Cloudflare runtime
+        run: |
+          tools/deploy/node_modules/.bin/wrangler dev --port 8788 > wrangler.log 2>&1 &
+          curl -s -o /dev/null --retry 30 --retry-delay 1 --retry-connrefused http://localhost:8788/ || { cat wrangler.log; exit 1; }
+          npm run -s site:check -- http://localhost:8788

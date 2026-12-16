@@ -1,7 +1,8 @@
 /**
  * Crawls a running copy of the site and fails on any broken internal link or asset:
  *   node scripts/check-site.mjs [origin]     (default: "homepage" in package.json, the production site)
- * Starts at "/" and follows every href/src in the HTML; also checks that unknown addresses answer 404.
+ * Starts at "/" and follows every href/src in the HTML. Every page needs its own title, description, canonical address,
+ * link preview and structured data, and must be in the sitemap. Unknown addresses must answer 404.
  */
 import { readFileSync } from "node:fs";
 
@@ -18,7 +19,33 @@ const CATEGORY_COUNT = 10;
 const seen = new Set(["/"]);
 const queue = ["/"];
 const problems = [];
+const pages = new Map(); // path → its own title and description
 let bytes = 0;
+
+const meta = (html, name) => html.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`))?.[1];
+
+/** What search engines and link previews read from one page. */
+function checkHead(path, html) {
+  const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
+  const description = meta(html, "description");
+  const address = new URL(path, homepage).href;
+  const expected = {
+    canonical: [html.match(/<link rel="canonical" href="([^"]*)"/)?.[1], address],
+    "og:url": [meta(html, "og:url"), address],
+    "og:title": [meta(html, "og:title"), title],
+    "og:description": [meta(html, "og:description"), description],
+    "og:image": [meta(html, "og:image"), new URL("/og.png", homepage).href],
+    "twitter:card": [meta(html, "twitter:card"), "summary_large_image"],
+  };
+  if (!title || !description) problems.push(`no title or description ${path}`);
+  for (const [name, [found, wanted]] of Object.entries(expected)) {
+    // Next.js writes the home page's address without its final slash.
+    if (found?.replace(/\/$/, "") !== wanted?.replace(/\/$/, "")) problems.push(`${name}: ${found} ${path}`);
+  }
+  const data = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)].map(([, json]) => JSON.parse(json));
+  if (data.length !== 1 || data[0]["@context"] !== "https://schema.org") problems.push(`structured data ${path}`);
+  pages.set(path, { title, description });
+}
 
 async function visit(path) {
   const response = await fetch(origin + path, { redirect: "manual", signal: AbortSignal.timeout(30_000) });
@@ -26,7 +53,9 @@ async function visit(path) {
   bytes += body.length;
   if (response.status !== 200) return problems.push(`${response.status} ${path}`);
   if (!response.headers.get("content-type")?.includes("text/html")) return;
-  for (const [, link] of body.toString("utf8").matchAll(/\s(?:href|src)="(\/[^"#]*)"/g)) {
+  const html = body.toString("utf8");
+  checkHead(path, html);
+  for (const [, link] of html.matchAll(/\s(?:href|src)="(\/[^"#]*)"/g)) {
     const next = link.replaceAll("&amp;", "&");
     if (next.startsWith("//") || seen.has(next)) continue;
     seen.add(next);
@@ -46,12 +75,28 @@ const count = (prefix) => [...seen].filter((path) => path.startsWith(prefix)).le
 if (count("/stories/elements/") !== ELEMENT_COUNT) problems.push(`element pages: ${count("/stories/elements/")}`);
 if (count("/stories/categories/") !== CATEGORY_COUNT) problems.push(`category pages: ${count("/stories/categories/")}`);
 
+for (const field of ["title", "description"]) {
+  const values = [...pages.values()].map((page) => page[field]);
+  if (new Set(values).size !== values.length) problems.push(`two pages share a ${field}`);
+}
+
+const text = async (path) => (await fetch(origin + path)).text();
+const listed = [...(await text("/sitemap.xml")).matchAll(/<loc>([^<]*)<\/loc>/g)].map(([, url]) => url);
+const wanted = [...pages.keys()].map((path) => new URL(path, homepage).href);
+for (const url of wanted) if (!listed.includes(url)) problems.push(`not in the sitemap: ${url}`);
+for (const url of listed) if (!wanted.includes(url)) problems.push(`in the sitemap, but no page links to it: ${url}`);
+const robots = await text("/robots.txt");
+if (!robots.includes(`Sitemap: ${homepage}/sitemap.xml`)) problems.push("robots.txt does not name the sitemap");
+if (/^Disallow: *\/ *$/im.test(robots)) problems.push("robots.txt blocks the site");
+const image = await fetch(`${origin}/og.png`);
+if (image.headers.get("content-type") !== "image/png") problems.push(`og.png: ${image.status}`);
+
 for (const path of ["/no-such-page", "/stories/elements/0", "/stories/elements/119"]) {
   const { status } = await fetch(origin + path, { redirect: "manual" });
   if (status !== 404) problems.push(`${status} ${path} (expected 404)`);
 }
 
-console.log(`${seen.size} addresses, ${(bytes / 1e6).toFixed(1)} MB, ${problems.length} problems`);
+console.log(`${seen.size} addresses, ${pages.size} pages (${listed.length} in the sitemap), ${(bytes / 1e6).toFixed(1)} MB, ${problems.length} problems`);
 if (problems.length > 0) {
   console.error(problems.join("\n"));
   process.exit(1);
