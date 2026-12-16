@@ -11,6 +11,9 @@
     "typecheck": "next typegen && tsc --noEmit",
     "data:build": "node scripts/build-elements.mjs",
     "data:check": "node scripts/build-elements.mjs --check",
+    "deploy:check": "tools/deploy/node_modules/.bin/wrangler deploy --dry-run",
+    "deploy": "tools/deploy/node_modules/.bin/wrangler deploy",
+    "site:check": "node scripts/check-site.mjs",
     "check": "npm run data:check && npm run typecheck && npm run lint && npm test && npm run build"
   },
   "dependencies": {

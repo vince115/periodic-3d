@@ -21,17 +21,14 @@ npm run dev          # http://localhost:3000
 
 ## 部署
 
-全站為靜態匯出（`output: "export"`），沒有伺服器端程式，`out/` 可放在任何靜態網站主機。
+全站為靜態匯出（`output: "export"`），沒有伺服器端程式，以 Cloudflare Workers Static Assets 提供 `out/`。
 
-Cloudflare Pages 連接此 GitHub 儲存庫時的設定：
+```bash
+npm ci --prefix tools/deploy   # 首次部署前安裝 Wrangler
+npm run check && npm run deploy
+```
 
-| 設定 | 值 |
-| --- | --- |
-| Framework preset | Next.js (Static HTML Export) |
-| Build command | `npx next build` |
-| Build output directory | `out` |
-
-靜態匯出不支援 Server Actions、伺服器端 API、重新導向設定與 `next/image` 自動最佳化，新增照片前請先壓縮。
+步驟、網址規則、限制與回滾方式見 [docs/deployment.md](docs/deployment.md)。
 
 ## 結構
 
@@ -47,6 +44,7 @@ src/components/periodic-table PeriodicExplorer、PeriodicTable2D、ElementTile2D
 src/components/three-d        AtomViewer（3D 原子殼層，延遲載入）、SceneCanvas／CameraControls／SceneBoundary（共用 R3F 基礎）、PeriodicTable3D（3D 週期表）
 src/components/stories        /stories 的總覽、目錄、導讀與故事頁面
 tests/                        Vitest 測試
+wrangler.jsonc、tools/deploy   Cloudflare 部署設定與獨立安裝的 Wrangler
 ```
 
 ## 資料來源

@@ -1,0 +1,15 @@
+// The static site (out/) on Cloudflare Workers Static Assets; see docs/deployment.md. There is no `main`: no code runs
+// and requests to assets are free. Never add a secret here.
+{
+  "$schema": "./tools/deploy/node_modules/wrangler/config-schema.json",
+  "name": "periodic-3d",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./out",
+    // /3d serves 3d.html, and /3d/ and /3d.html redirect to /3d.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

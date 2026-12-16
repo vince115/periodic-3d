@@ -7,6 +7,12 @@
       "runtimeArgs": ["run", "dev"],
       "port": 3000,
       "autoPort": true
+    },
+    {
+      "name": "static-site",
+      "runtimeExecutable": "tools/deploy/node_modules/.bin/wrangler",
+      "runtimeArgs": ["dev", "--port", "8788"],
+      "port": 8788
     }
   ]
 }
