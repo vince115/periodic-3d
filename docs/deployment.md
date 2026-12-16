@@ -8,7 +8,7 @@
 
 `.github/workflows/deploy.yml`：
 
-1. PR 只跑 `ci`（檢查、建置與 Wrangler dry-run），不部署。
+1. PR 只跑 `ci`（檢查、建置、Wrangler dry-run，以及在本機 Cloudflare 執行環境掃描建置結果），不部署。
 2. `main` 的 commit 在自己的 `ci` 成功後才會部署。
 3. 一次只部署一個版本，不中途取消。部署前比較線上的 `version.json`：只有線上 commit 的後代才能上線，舊 commit 不會覆蓋新版本。
 4. 建置的工作沒有憑證；Token 只出現在 Wrangler 的步驟。
