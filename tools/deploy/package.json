@@ -1,0 +1,8 @@
+{
+  "name": "periodic-3d-deploy",
+  "private": true,
+  "description": "Wrangler for the Cloudflare deployment (docs/deployment.md), apart from the site's own packages and lockfile.",
+  "devDependencies": {
+    "wrangler": "4.173.1"
+  }
+}
