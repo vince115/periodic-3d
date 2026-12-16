@@ -2,6 +2,8 @@
 
 全站為靜態匯出（`output: "export"`），由 Cloudflare Workers Static Assets 提供 `out/`。沒有 Worker 程式（`wrangler.jsonc` 沒有 `main`），不使用 OpenNext、SSR、KV、D1 或 R2，靜態檔案的請求不計費。
 
+正式網址：<https://periodic-3d.vince115.workers.dev>
+
 ## 部署步驟
 
 ```bash
@@ -10,7 +12,7 @@ npm ci --prefix tools/deploy     # Wrangler 有自己的 lockfile，不進入網
 npm run check                    # 資料、型別、ESLint、測試，並建置 out/
 npm run deploy:check             # dry-run，只驗證設定
 npm run deploy                   # 上傳 out/ 並上線
-npm run site:check -- <網址>     # 掃描線上全站連結、118 個元素頁與 404
+npm run site:check -- https://periodic-3d.vince115.workers.dev  # 掃描線上全站連結、118 個元素頁與 404
 ```
 
 - 只從 `main` 的最新 commit 部署，並先確認 CI 通過。

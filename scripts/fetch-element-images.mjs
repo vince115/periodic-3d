@@ -68,6 +68,8 @@ function imageSize(buf) {
 
 const strip = (html) =>
   (html ?? "")
+    // Commons templates can embed a <style> block; drop its contents, not just the tags.
+    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
     .replace(/<[^>]*>/g, "")
     .replace(/&amp;/g, "&")
     .replace(/&gt;/g, ">")
