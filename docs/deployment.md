@@ -4,21 +4,56 @@
 
 正式網址：<https://periodic-3d.vince115.workers.dev>
 
-## 部署步驟
+## 自動部署
+
+`.github/workflows/deploy.yml`：
+
+1. PR 只跑 `ci`（檢查、建置與 Wrangler dry-run），不部署。
+2. `main` 的 commit 在自己的 `ci` 成功後才會部署。
+3. 一次只部署一個版本，不中途取消。部署前比較線上的 `version.json`：只有線上 commit 的後代才能上線，舊 commit 不會覆蓋新版本。
+4. 建置的工作沒有憑證；Token 只出現在 Wrangler 的步驟。
+5. 部署後等網站回應新的 commit，再掃描全站連結、118 個元素頁與 404。失敗時 workflow 會失敗，但不會自動回滾。
+6. 每次執行的 Summary 記錄 commit、新的與被取代的 Cloudflare version ID。
+
+新版本是逐一到達 Cloudflare 各節點的。為了不讓還拿到舊頁面的訪客缺檔，`scripts/release.mjs prepare` 會把前一版的雜湊檔一起上傳（只保留一版）。
+
+### 首次設定（Repository Owner）
+
+1. 建立 Token：[Cloudflare → Account API tokens](https://dash.cloudflare.com/?to=/:account/api-tokens) → Create Token → Custom。
+   - 權限只選 **Account → Workers Scripts → Edit**，不加 KV、R2、D1、DNS 或 Zone 權限。
+   - Account Resources 只選部署用的這個帳號；建議設定到期日。
+   - 這個權限涵蓋帳號內所有 Workers，無法只限 `periodic-3d`，所以不要與其他專案共用同一個 Token。
+2. 把 Token 存成環境的 secret（指令會提示輸入，不會留在 shell 紀錄）：
+
+   ```bash
+   gh secret set CLOUDFLARE_API_TOKEN --env cloudflare-production --repo vince115/periodic-3d
+   ```
+
+3. 開啟自動部署：
+
+   ```bash
+   gh variable set CLOUDFLARE_DEPLOY --body on --repo vince115/periodic-3d
+   ```
+
+4. 手動執行一次並看結果：
+
+   ```bash
+   gh workflow run deploy.yml --repo vince115/periodic-3d --ref main
+   ```
+
+環境 `cloudflare-production` 只允許 `main` 使用；變數 `CLOUDFLARE_ACCOUNT_ID` 已設定（不是機密）。`CLOUDFLARE_DEPLOY` 不是 `on` 時，workflow 會略過，不會失敗。
+
+## 手動部署
 
 ```bash
 npm ci
 npm ci --prefix tools/deploy     # Wrangler 有自己的 lockfile，不進入網站相依套件
-npm run check                    # 資料、型別、ESLint、測試，並建置 out/
-npm run deploy:check             # dry-run，只驗證設定
-npm run deploy                   # 上傳 out/ 並上線
-npm run site:check -- https://periodic-3d.vince115.workers.dev  # 掃描線上全站連結、118 個元素頁與 404
+npm run deploy                   # 檢查、建置、部署、等待生效、掃描線上網站
 ```
 
-- 只從 `main` 的最新 commit 部署，並先確認 CI 通過。
-- 部署使用本機的 Wrangler 登入狀態（`tools/deploy/node_modules/.bin/wrangler login`）。憑證不可放進儲存庫。
-- CI（`.github/workflows/ci.yml`）只做檢查與 dry-run，不部署，也沒有任何 Secrets。
-- 新版本需要一段時間才會到達所有節點，剛部署完可能短暫讀到舊頁面或缺檔；稍等後再掃描。
+只接受乾淨且等於 `origin/main` 的工作目錄，使用本機的 Wrangler 登入狀態（`tools/deploy/node_modules/.bin/wrangler login`）。憑證不可放進儲存庫。
+
+只掃描線上網站：`npm run site:check`。查詢線上是哪個 commit：<https://periodic-3d.vince115.workers.dev/version.json>。
 
 ## 網址規則
 
@@ -34,14 +69,34 @@ npm run site:check -- https://periodic-3d.vince115.workers.dev  # 掃描線上�
 
 每個版本最多 20,000 個檔案，單檔最大 25 MiB。
 
-## 回滾
+## 回滾 runbook
 
-```bash
-tools/deploy/node_modules/.bin/wrangler deployments list
-tools/deploy/node_modules/.bin/wrangler rollback <version-id>
-```
+什麼時候回滾：部署後的掃描失敗且重跑仍失敗，或網站有使用者看得到的錯誤。
 
-再以 revert PR 修正 `main`。
+1. 先暫停自動部署，避免修正前又有新版本上線：
+
+   ```bash
+   gh variable set CLOUDFLARE_DEPLOY --body off --repo vince115/periodic-3d
+   ```
+
+2. 找出要回去的版本。deploy 的 Summary 有「Replaced version」，也可以列出最近的部署（Message 是 commit）：
+
+   ```bash
+   tools/deploy/node_modules/.bin/wrangler deployments list
+   ```
+
+3. 回滾並確認：
+
+   ```bash
+   tools/deploy/node_modules/.bin/wrangler rollback <version-id>
+   npm run site:check
+   ```
+
+   `version.json` 應顯示該版本的 commit。也可在 Cloudflare Dashboard → Workers → periodic-3d → Deployments 操作。
+
+4. 用 revert PR 修正 `main`，再把 `CLOUDFLARE_DEPLOY` 設回 `on`。修正的 commit 是線上版本的後代，所以會正常部署；若要重新部署目前的 `main`，手動執行 deploy workflow。
+
+回滾只切換靜態檔案版本，沒有資料庫或其他狀態需要處理。
 
 ## 開發限制
 

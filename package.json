@@ -2,6 +2,7 @@
   "name": "periodic-3d",
   "version": "0.1.0",
   "private": true,
+  "homepage": "https://periodic-3d.vince115.workers.dev",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,7 +13,7 @@
     "data:build": "node scripts/build-elements.mjs",
     "data:check": "node scripts/build-elements.mjs --check",
     "deploy:check": "tools/deploy/node_modules/.bin/wrangler deploy --dry-run",
-    "deploy": "tools/deploy/node_modules/.bin/wrangler deploy",
+    "deploy": "scripts/deploy-local.sh",
     "site:check": "node scripts/check-site.mjs",
     "check": "npm run data:check && npm run typecheck && npm run lint && npm test && npm run build"
   },

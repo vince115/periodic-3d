@@ -1,9 +1,12 @@
 /**
  * Crawls a running copy of the site and fails on any broken internal link or asset:
- *   node scripts/check-site.mjs https://periodic-3d.example.workers.dev
+ *   node scripts/check-site.mjs [origin]     (default: "homepage" in package.json, the production site)
  * Starts at "/" and follows every href/src in the HTML; also checks that unknown addresses answer 404.
  */
-const origin = process.argv[2]?.replace(/\/$/, "");
+import { readFileSync } from "node:fs";
+
+const { homepage } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+const origin = (process.argv[2] ?? homepage)?.replace(/\/$/, "");
 if (!/^https?:\/\//.test(origin ?? "")) {
   console.error("Usage: node scripts/check-site.mjs <origin>");
   process.exit(1);
