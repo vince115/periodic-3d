@@ -1,12 +1,10 @@
-"use client";
-
-import Link from "next/link";
 import { getCategoryGuide } from "@/lib/content";
 import { categoryStyle } from "@/lib/element-colors";
 import { categoryPath, elementPath, elementsInCategory } from "@/lib/stories-nav";
 import type { ElementCategoryId } from "@/types/element";
 import { ArticlePager } from "./ArticlePager";
 import { ArticleView } from "./ArticleView";
+import { IntentLink } from "./IntentLink";
 import { StoriesBreadcrumbs } from "./StoriesBreadcrumbs";
 
 /** A category guide, with every element tagged with the category beside it. */
@@ -41,12 +39,12 @@ export function CategoryStoryPage({ id }: { id: ElementCategoryId }) {
               const tag = el.categoryTags.find((t) => t.id === id)!;
               return (
                 <li key={el.number}>
-                  <Link href={elementPath(el.number)} className="story-member" style={categoryStyle(el.category)}>
+                  <IntentLink href={elementPath(el.number)} className="story-member" style={categoryStyle(el.category)}>
                     <span className="font-mono text-xs tabular-nums text-slate-400">{el.number}</span>
                     <span className="text-lg font-semibold leading-tight text-white">{el.symbol}</span>
                     <span className="text-xs text-slate-200">{el.nameZh}</span>
                     {tag.role === "secondary" && <span className="story-member__note">同時屬於</span>}
-                  </Link>
+                  </IntentLink>
                 </li>
               );
             })}

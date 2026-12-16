@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DraggablePanel } from "@/components/periodic-table/DraggablePanel";
 import { PeriodicExplorer } from "@/components/periodic-table/PeriodicExplorer";
+import { STORY_TITLES } from "@/lib/content";
 import { useDraggable } from "@/hooks/useDraggable";
 
 function mockMatchMedia(matches: boolean) {
@@ -131,7 +132,7 @@ describe("DraggablePanel", () => {
 
     it("gives the panel's column back to the table while floating", async () => {
       const user = userEvent.setup();
-      const { container } = render(<PeriodicExplorer />);
+      const { container } = render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
       const layout = () => container.querySelector("[data-layout]")!;
       expect(layout()).toHaveAttribute("data-layout", "split");
 

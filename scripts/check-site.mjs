@@ -2,7 +2,8 @@
  * Crawls a running copy of the site and fails on any broken internal link or asset:
  *   node scripts/check-site.mjs [origin]     (default: "homepage" in package.json, the production site)
  * Starts at "/" and follows every href/src in the HTML. Every page needs its own title, description, canonical address,
- * link preview and structured data, and must be in the sitemap. Unknown addresses must answer 404.
+ * link preview and structured data, and must be in the sitemap. Unknown addresses must answer 404. The scripts a page
+ * starts with must not contain the stories, which are downloaded only when one is opened.
  */
 import { readFileSync } from "node:fs";
 
@@ -13,6 +14,7 @@ if (!/^https?:\/\//.test(origin ?? "")) {
   process.exit(1);
 }
 
+const { stories } = JSON.parse(readFileSync(new URL("../src/content/elementStories.json", import.meta.url), "utf8"));
 const CONCURRENCY = 8;
 const ELEMENT_COUNT = 118;
 const CATEGORY_COUNT = 10;
@@ -52,7 +54,9 @@ async function visit(path) {
   const body = Buffer.from(await response.arrayBuffer());
   bytes += body.length;
   if (response.status !== 200) return problems.push(`${response.status} ${path}`);
-  if (!response.headers.get("content-type")?.includes("text/html")) return;
+  const type = response.headers.get("content-type") ?? "";
+  if (type.includes("javascript") && body.includes(stories[0].openingZh)) problems.push(`contains the stories ${path}`);
+  if (!type.includes("text/html")) return;
   const html = body.toString("utf8");
   checkHead(path, html);
   for (const [, link] of html.matchAll(/\s(?:href|src)="(\/[^"#]*)"/g)) {

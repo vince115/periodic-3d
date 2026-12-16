@@ -1,9 +1,5 @@
-"use client";
-
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { BookOpen } from "lucide-react";
-import { ElementDetails } from "@/components/periodic-table/ElementDetails";
 import { getCategory } from "@/data/categories";
 import { getElementByNumber } from "@/data/elements";
 import { getElementStory } from "@/lib/content";
@@ -12,6 +8,7 @@ import { categoryPath, elementPath } from "@/lib/stories-nav";
 import type { ChemicalElement } from "@/types/element";
 import { ArticlePager } from "./ArticlePager";
 import { ArticleView } from "./ArticleView";
+import { ElementCard } from "./ElementCard";
 import { StoriesBreadcrumbs } from "./StoriesBreadcrumbs";
 
 /**
@@ -19,7 +16,6 @@ import { StoriesBreadcrumbs } from "./StoriesBreadcrumbs";
  * beside its science story, or a note while the story awaits checking.
  */
 export function ElementStoryPage({ number }: { number: number }) {
-  const router = useRouter();
   const element = getElementByNumber(number)!;
   const story = getElementStory(number);
 
@@ -36,13 +32,7 @@ export function ElementStoryPage({ number }: { number: number }) {
       </div>
 
       <div className="story-columns">
-        <ElementDetails
-          element={element}
-          showClose={false}
-          showStoryEntry={false}
-          onClose={() => {}}
-          onOpenCategory={(id) => router.push(categoryPath(id))}
-        />
+        <ElementCard number={number} />
         <section className="details-panel" aria-label="科學故事">
           {story ? (
             <ArticleView

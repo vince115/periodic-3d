@@ -39,7 +39,7 @@ src/lib/                      element-layout（網格位置、鍵盤導覽）、
 src/hooks/useElements.ts      選取／搜尋／分類標示狀態（2D 與 3D 共用）
 src/components/periodic-table PeriodicExplorer、PeriodicTable2D、ElementTile2D、ElementDetails、ElementSearch、CategoryLegend
 src/components/three-d        AtomViewer（3D 原子殼層，延遲載入）、SceneCanvas／CameraControls／SceneBoundary（共用 R3F 基礎）、PeriodicTable3D（3D 週期表）
-src/components/stories        /stories 的總覽、目錄、導讀與故事頁面
+src/components/stories        /stories 的總覽、目錄、導讀與故事頁面；文章只在打開時下載（量測見 docs/performance.md）
 tests/                        Vitest 測試
 wrangler.jsonc、tools/deploy   Cloudflare 部署設定與獨立安裝的 Wrangler
 ```

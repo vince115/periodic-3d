@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/seo";
-import { STORIES_HOME, STORY_PAGES } from "@/lib/stories-nav";
+import { STORY_PAGES } from "@/lib/reading-order";
+import { STORIES_HOME } from "@/lib/stories-nav";
 
 export const dynamic = "force-static";
 

@@ -21,6 +21,7 @@ import { SceneBoundary } from "@/components/three-d/SceneBoundary";
 import { Bopomofo } from "./Bopomofo";
 import { getCategory } from "@/data/categories";
 import { useTheme } from "@/hooks/useTheme";
+import { preloadArticle } from "@/components/stories/LazyArticle";
 import { categoryStyle, shellColors } from "@/lib/element-colors";
 import {
   SHELL_LABELS,
@@ -29,7 +30,6 @@ import {
   formatGroup,
   parseElectronConfiguration,
 } from "@/lib/element-utils";
-import { getElementStory } from "@/lib/content";
 import type { ChemicalElement, ElementCategoryId } from "@/types/element";
 import { CategoryTagList } from "./CategoryTagList";
 
@@ -42,8 +42,8 @@ interface ElementDetailsProps {
   onOpenCategory?: (id: ElementCategoryId) => void;
   /** Open this element's science story. */
   onOpenStory?: (number: number) => void;
-  /** Hide the story entry when the story is already shown alongside (stories pages). */
-  showStoryEntry?: boolean;
+  /** Title of the element's story; null while it is being written. Leave out to show no story entry at all. */
+  storyTitle?: string | null;
   /**
    * Whether the 3D atom view is expanded. Owned by the caller so the choice
    * survives switching elements (the card remounts per element for its slide-in).
@@ -71,7 +71,7 @@ export function ElementDetails({
   showClose = true,
   onOpenCategory,
   onOpenStory,
-  showStoryEntry = true,
+  storyTitle,
   atomOpen,
   onAtomOpenChange,
 }: ElementDetailsProps) {
@@ -116,7 +116,7 @@ export function ElementDetails({
       </header>
 
       <ElementPhoto element={element} />
-      {showStoryEntry && <StoryEntry element={element} onOpenStory={onOpenStory} />}
+      {storyTitle !== undefined && <StoryEntry element={element} title={storyTitle} onOpenStory={onOpenStory} />}
 
       <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
         <Fact label="原子序">{element.number}</Fact>
@@ -320,13 +320,14 @@ function ElementPhoto({ element }: { element: ChemicalElement }) {
 /** Entry point to the element's science story (or a note that it is being written). */
 function StoryEntry({
   element,
+  title,
   onOpenStory,
 }: {
   element: ChemicalElement;
+  title: string | null;
   onOpenStory?: (number: number) => void;
 }) {
-  const story = getElementStory(element.number);
-  if (!story) {
+  if (!title) {
     return (
       <p className="story-entry story-entry--pending">
         <BookOpen aria-hidden className="size-4 shrink-0" />
@@ -338,13 +339,15 @@ function StoryEntry({
     <button
       type="button"
       className="story-entry"
+      onPointerEnter={preloadArticle}
+      onFocus={preloadArticle}
       onClick={() => onOpenStory?.(element.number)}
       disabled={!onOpenStory}
     >
       <BookOpen aria-hidden className="size-4 shrink-0" />
       <span className="min-w-0 flex-1 text-left">
         <span className="block text-xs text-slate-400">科學故事</span>
-        <span className="block truncate font-medium text-white">{story.title}</span>
+        <span className="block truncate font-medium text-white">{title}</span>
       </span>
       <ChevronRight aria-hidden className="size-4 shrink-0" />
     </button>

@@ -1,4 +1,5 @@
 import { PeriodicExplorer } from "@/components/periodic-table/PeriodicExplorer";
+import { STORY_TITLES } from "@/lib/content";
 
 /**
  * "/" (2D) and "/3d" share this layout, so switching views is a client-side
@@ -9,7 +10,7 @@ import { PeriodicExplorer } from "@/components/periodic-table/PeriodicExplorer";
 export default function ExplorerLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <PeriodicExplorer />
+      <PeriodicExplorer storyTitles={STORY_TITLES} />
       {children}
     </>
   );
