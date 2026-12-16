@@ -1,4 +1,4 @@
-# Checks only: nothing here deploys, and no secret is used (docs/deployment.md).
+# Checks only: nothing here deploys, and no secret is used. deploy.yml follows a successful run on main.
 name: ci
 
 on:

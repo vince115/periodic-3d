@@ -1,0 +1,117 @@
+# Puts main on Cloudflare Workers Static Assets (docs/deployment.md). Pull requests never deploy: they only run ci.
+# A commit goes online only after its own ci run on main succeeded. The job that installs packages and builds holds no
+# secret; the job that holds the token runs only the locked Wrangler. workflow_run always takes this file from main.
+name: deploy
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch: # the current main once more, e.g. after a rollback
+
+permissions:
+  contents: read
+
+concurrency:
+  # One deployment at a time, never cut off half-way; of the waiting ones GitHub keeps the newest.
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+  WRANGLER_SEND_METRICS: "false"
+  COMMIT: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  build:
+    # CLOUDFLARE_DEPLOY is a repository variable: nothing deploys until the owner has stored the token and set it to `on`.
+    if: >-
+      vars.CLOUDFLARE_DEPLOY == 'on' && (
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+        (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+         github.event.workflow_run.head_branch == 'main' &&
+         github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read # to look up the ci run
+    outputs:
+      deploy: ${{ steps.decide.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.COMMIT }}
+          fetch-depth: 0 # the whole history decides which commit is newer
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+          cache: npm
+      - name: Require a successful ci run
+        run: test "$(gh run list --workflow ci.yml --branch main --commit "$COMMIT" --event push --status success --json databaseId --jq length)" -gt 0
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Compare with the commit online
+        id: decide
+        run: node scripts/release.mjs decide "$COMMIT" ${{ github.event_name == 'workflow_dispatch' && '--again' || '' }} >> "$GITHUB_OUTPUT"
+      - if: steps.decide.outputs.deploy == 'true'
+        run: npm ci
+      - if: steps.decide.outputs.deploy == 'true'
+        run: npm run build
+      - if: steps.decide.outputs.deploy == 'true'
+        run: node scripts/release.mjs prepare "$COMMIT"
+      - if: steps.decide.outputs.deploy == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: site
+          path: out
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: cloudflare-production
+      url: https://periodic-3d.vince115.workers.dev
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+      - run: npm ci --prefix tools/deploy
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: site
+          path: out
+      - name: Deploy
+        shell: bash # with pipefail
+        run: |
+          before=$(tools/deploy/node_modules/.bin/wrangler deployments status --json | jq -r '.versions[0].version_id')
+          tools/deploy/node_modules/.bin/wrangler deploy --message "$COMMIT"
+          after=$(jq -r 'select(.type == "deploy") | .version_id' "$WRANGLER_OUTPUT_FILE_PATH")
+          {
+            echo "| | |"; echo "| --- | --- |"
+            echo "| Commit | $COMMIT |"
+            echo "| Cloudflare version | $after |"
+            echo "| Replaced version | $before |"
+            echo; echo "To go back: \`wrangler rollback $before\` (docs/deployment.md)"
+          } >> "$GITHUB_STEP_SUMMARY"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler.ndjson
+      - name: Wait for the new version
+        run: node scripts/release.mjs wait "$COMMIT"
+      - name: Production smoke test
+        # Some locations may still answer with the old version for a moment.
+        run: |
+          for try in 1 2 3 4; do npm run -s site:check && exit 0; sleep 30; done
+          exit 1

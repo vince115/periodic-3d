@@ -25,12 +25,7 @@ npm run dev          # http://localhost:3000
 
 全站為靜態匯出（`output: "export"`），沒有伺服器端程式，以 Cloudflare Workers Static Assets 提供 `out/`。
 
-```bash
-npm ci --prefix tools/deploy   # 首次部署前安裝 Wrangler
-npm run check && npm run deploy
-```
-
-步驟、網址規則、限制與回滾方式見 [docs/deployment.md](docs/deployment.md)。
+`main` 通過 CI 後由 GitHub Actions 自動部署（Owner 設定 Token 前為手動：`npm run deploy`）。設定步驟、網址規則、限制與回滾方式見 [docs/deployment.md](docs/deployment.md)。
 
 ## 結構
 
