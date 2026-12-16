@@ -14,6 +14,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { authorName, looksLikeMarkup, plainText } from "./commons-text.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const USER_AGENT = "periodic-3d-build/0.1 (educational periodic table; offline build script)";
@@ -66,17 +67,6 @@ function imageSize(buf) {
   throw new Error("JPEG size not found");
 }
 
-const strip = (html) =>
-  (html ?? "")
-    // Commons templates can embed a <style> block; drop its contents, not just the tags.
-    .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, "")
-    .replace(/<[^>]*>/g, "")
-    .replace(/&amp;/g, "&")
-    .replace(/&gt;/g, ">")
-    .replace(/&lt;/g, "<")
-    .replace(/\s+/g, " ")
-    .trim();
-
 // 1. Wikidata
 const sparql = `SELECT ?num ?image WHERE {
   ?item wdt:P31 wd:Q11344; wdt:P1086 ?num.
@@ -127,11 +117,13 @@ for (const [z] of candidates) {
     continue;
   }
   const m = info.extmetadata ?? {};
-  const license = strip(m.LicenseShortName?.value);
+  const license = plainText(m.LicenseShortName?.value);
   if (!ALLOWED_LICENSE.test(license)) {
     skipped[z] = `licence not allowed: ${license}`;
     continue;
   }
+  const author = curation.credits[String(z)] ?? authorName(m.Artist?.value);
+  if (looksLikeMarkup(author)) throw new Error(`Z=${z}: clean this author in commons-text.mjs: ${author}`);
   const captionZh = curation.captions[String(z)];
   if (!captionZh) throw new Error(`Z=${z}: missing captionZh in element-image-curation.json`);
 
@@ -153,10 +145,9 @@ for (const [z] of candidates) {
     width,
     height,
     captionZh,
-    // Drop wiki signature noise such as "(talk)".
-    author: strip(m.Artist?.value).replace(/\s*\((talk|Diskussion|discussion)\)/gi, "").trim() || "未具名",
+    author,
     license,
-    licenseUrl: strip(m.LicenseUrl?.value) || null,
+    licenseUrl: plainText(m.LicenseUrl?.value) || null,
     sourceUrl: info.descriptionurl,
     file: info.file,
   };

@@ -1,5 +1,5 @@
 {
-  "_note": "Hand-curated companion to scripts/fetch-element-images.mjs. Captions are Traditional Chinese descriptions written from each Wikimedia Commons file description. 'exclude' lists images that do not show the element itself (or cannot be redistributed as a thumbnail), with the reason.",
+  "_note": "Hand-curated companion to scripts/fetch-element-images.mjs. Captions are Traditional Chinese descriptions written from each Wikimedia Commons file description. 'exclude' lists images that do not show the element itself (or cannot be redistributed as a thumbnail), with the reason. 'credits' names whom to credit where Commons records no author but the file page names the licensor.",
   "exclude": {
     "2": "Helium discharge tube.jpg 僅以 GFDL 1.2 授權，縮圖散布需附全文授權，不適用。",
     "84": "照片內容為含釙的火星塞與靜電消除器，並非釙本身。",
@@ -7,6 +7,9 @@
     "87": "照片內容為僅含極微量鍅的鈾礦物，無法看見鍅本身。",
     "100": "照片內容為鐨含量僅約 4×10⁻⁵% 的鐨鐿合金，主要為鐿。",
     "115": "圖片為核反應模擬圖，並非實物照片。"
+  },
+  "credits": {
+    "13": "images-of-elements.com (Jumk.de Webprojects)"
   },
   "captions": {
     "1": "氫氣放電管通電後發出的光",

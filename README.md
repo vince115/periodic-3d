@@ -54,6 +54,7 @@ wrangler.jsonc、tools/deploy   Cloudflare 部署設定與獨立安裝的 Wrangl
 | 電子排布交叉核對（Z ≤ 110） | [NIST Atomic Spectra Database](https://physics.nist.gov/PhysRefData/ASD/ionEnergy.html) |
 | 中文名稱 | 中華民國教育部／國家教育研究院公布用字 |
 | 注音、同音字 | [國家教育研究院 化學名詞-化學元素](https://data.gov.tw/dataset/14843)；Z ≤ 103 另與教育部《重編國語辭典修訂本》（[萌典](https://www.moedict.tw/)）交叉核對 |
+| 元素照片 | [Wikimedia Commons](https://commons.wikimedia.org/)，每張另附作者與授權；盤點見 [docs/data-audit.md](docs/data-audit.md) |
 
 慣例與限制：
 
