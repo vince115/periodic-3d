@@ -3,13 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { PeriodicExplorer } from "@/components/periodic-table/PeriodicExplorer";
 import { ELEMENTS } from "@/data/elements";
-import { getElementStory } from "@/lib/content";
+import { getElementStory, STORY_TITLES } from "@/lib/content";
 
 const tile = (name: RegExp) => screen.getByRole("button", { name });
 
 describe("PeriodicExplorer", () => {
   it("renders 118 element tiles and the empty details state", () => {
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     const table = screen.getByRole("group", { name: /元素週期表/ });
     expect(within(table).getAllByRole("button")).toHaveLength(118);
     expect(screen.getByText("尚未選取元素")).toBeInTheDocument();
@@ -17,7 +17,7 @@ describe("PeriodicExplorer", () => {
 
   it("shows details when a tile is clicked, and closes them", async () => {
     const user = userEvent.setup();
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     await user.click(tile(/^26 號元素 鐵/));
 
     const details = screen.getByRole("article");
@@ -44,7 +44,7 @@ describe("PeriodicExplorer", () => {
 
   it("shows the element photo with attribution, or why there is none", async () => {
     const user = userEvent.setup();
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     await user.click(tile(/^26 號元素 鐵/));
     const photo = screen.getByRole("img", { name: /鐵（Iron）/ });
     expect(photo).toBeInTheDocument();
@@ -58,7 +58,7 @@ describe("PeriodicExplorer", () => {
 
   it("selects an element from search results with the keyboard", async () => {
     const user = userEvent.setup();
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     const input = screen.getByRole("combobox");
     await user.type(input, "氧");
     expect(screen.getByRole("listbox")).toHaveTextContent("氧");
@@ -68,7 +68,7 @@ describe("PeriodicExplorer", () => {
 
   it("dims tiles that do not match the search", async () => {
     const user = userEvent.setup();
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     await user.type(screen.getByRole("combobox"), "8");
     expect(tile(/^8 號元素 氧/)).not.toHaveAttribute("data-dimmed");
     expect(tile(/^1 號元素 氫/)).toHaveAttribute("data-dimmed");
@@ -76,7 +76,7 @@ describe("PeriodicExplorer", () => {
 
   it("moves focus with arrow keys and selects with Enter", async () => {
     const user = userEvent.setup();
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     tile(/^1 號元素 氫/).focus();
     await user.keyboard("{ArrowDown}{ArrowRight}");
     expect(tile(/^4 號元素 鈹/)).toHaveFocus();
@@ -88,7 +88,7 @@ describe("PeriodicExplorer", () => {
 
   it("lazily opens the 3D atom view, keeps it open across selections, and degrades without WebGL", async () => {
     const user = userEvent.setup();
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     await user.click(tile(/^6 號元素 碳/));
     const toggle = screen.getByRole("button", { name: "探索 3D 原子結構" });
     expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -110,7 +110,7 @@ describe("PeriodicExplorer", () => {
 
   it("highlights a category from the legend", async () => {
     const user = userEvent.setup();
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     await user.click(screen.getByRole("button", { name: /^稀有氣體/ }));
     expect(tile(/^10 號元素 氖/)).not.toHaveAttribute("data-dimmed");
     expect(tile(/^11 號元素 鈉/)).toHaveAttribute("data-dimmed");
@@ -118,9 +118,9 @@ describe("PeriodicExplorer", () => {
 
   it("opens a category guide from the legend and highlights every tagged element", async () => {
     const user = userEvent.setup();
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     await user.click(screen.getByRole("button", { name: /^過渡金屬/ }));
-    expect(screen.getByRole("heading", { name: "週期表中央的大家族" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "週期表中央的大家族" })).toBeInTheDocument();
     // Tags overlap: lutetium is a lanthanide that also carries the transition-metal tag.
     expect(tile(/^71 號元素/)).not.toHaveAttribute("data-dimmed");
     expect(tile(/^26 號元素 鐵/)).not.toHaveAttribute("data-dimmed");
@@ -134,22 +134,22 @@ describe("PeriodicExplorer", () => {
 
   it("shows primary and secondary tags, and opens a guide from a tag", async () => {
     const user = userEvent.setup();
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     await user.click(tile(/^71 號元素/));
     const tags = screen.getByRole("list", { name: "分類標籤" });
     expect(within(tags).getAllByRole("button")).toHaveLength(2);
     expect(within(tags).getByRole("button", { name: /主要分類：鑭系/ })).toBeInTheDocument();
     expect(within(tags).getByRole("button", { name: /同時屬於：過渡金屬/ })).toBeInTheDocument();
     await user.click(within(tags).getByRole("button", { name: /主要分類：鑭系/ }));
-    expect(screen.getByRole("heading", { name: "性質相近的十五個元素" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "性質相近的十五個元素" })).toBeInTheDocument();
   });
 
   it("reads an element story and goes back to the details", async () => {
     const user = userEvent.setup();
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     await user.click(tile(/^1 號元素 氫/));
     await user.click(screen.getByRole("button", { name: /科學故事.*宇宙最初的元素/ }));
-    expect(screen.getByRole("heading", { name: "宇宙最初的元素" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "宇宙最初的元素" })).toBeInTheDocument();
     expect(screen.getByText("已對照來源")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /CIAAW.*Hydrogen/ })).toHaveAttribute("href", "https://www.ciaaw.org/hydrogen.htm");
 

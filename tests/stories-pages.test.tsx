@@ -15,9 +15,9 @@ import { StoriesNav } from "@/components/stories/StoriesNav";
 import { StoriesOverview } from "@/components/stories/StoriesOverview";
 import { getCategory } from "@/data/categories";
 import { ELEMENTS, getElementByNumber } from "@/data/elements";
-import { CATEGORY_GUIDES, getElementStory } from "@/lib/content";
+import { CATEGORY_GUIDES, GUIDE_SUMMARIES, STORY_TITLES, getElementStory } from "@/lib/content";
 import { formatAtomicMass } from "@/lib/element-utils";
-import { STORY_PAGES, getStoryPosition } from "@/lib/stories-nav";
+import { STORY_PAGES, getStoryPosition } from "@/lib/reading-order";
 
 beforeEach(() => {
   pathname.current = "/stories";
@@ -43,7 +43,7 @@ describe("reading order", () => {
 describe("StoriesOverview", () => {
   it("switches between the category and element tabs", async () => {
     const user = userEvent.setup();
-    render(<StoriesOverview />);
+    render(<StoriesOverview guides={GUIDE_SUMMARIES} storyTitles={STORY_TITLES} />);
     const panel = screen.getByRole("tabpanel");
     expect(within(panel).getAllByRole("link")).toHaveLength(CATEGORY_GUIDES.length);
 
@@ -54,7 +54,7 @@ describe("StoriesOverview", () => {
 
   it("pages through the element index one period at a time", async () => {
     const user = userEvent.setup();
-    render(<StoriesOverview />);
+    render(<StoriesOverview guides={GUIDE_SUMMARIES} storyTitles={STORY_TITLES} />);
     await user.click(screen.getByRole("tab", { name: /元素介紹/ }));
     const grid = () => within(screen.getByRole("tabpanel")).getAllByRole("listitem");
     expect(grid()).toHaveLength(2);
@@ -72,7 +72,7 @@ describe("StoriesOverview", () => {
 describe("StoriesNav", () => {
   it("marks the current page and opens its period", () => {
     pathname.current = "/stories/elements/26";
-    render(<StoriesNav />);
+    render(<StoriesNav guides={GUIDE_SUMMARIES} storyNumbers={[1, 8]} />);
     const toc = screen.getByRole("navigation", { name: "元素故事目錄" });
     expect(within(toc).getByRole("link", { name: /^26\s*鐵/ })).toHaveAttribute("aria-current", "page");
     expect(within(toc).getByText("第 4 週期").closest("details")).toHaveAttribute("open");
@@ -81,7 +81,7 @@ describe("StoriesNav", () => {
 
   it("jumps to an article from the narrow-screen menu", async () => {
     const user = userEvent.setup();
-    render(<StoriesNav />);
+    render(<StoriesNav guides={GUIDE_SUMMARIES} storyNumbers={[1, 8]} />);
     await user.selectOptions(screen.getByLabelText("跳到文章"), "/stories/elements/8");
     expect(push).toHaveBeenCalledWith("/stories/elements/8");
   });

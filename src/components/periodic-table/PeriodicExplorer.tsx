@@ -11,8 +11,9 @@ import { useDraggable } from "@/hooks/useDraggable";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useSwipe } from "@/hooks/useSwipe";
 import { useElements } from "@/hooks/useElements";
-import { ArticleView } from "@/components/stories/ArticleView";
-import { getCategoryGuide, getElementStory } from "@/lib/content";
+import type { Reading } from "@/components/stories/ExplorerArticle";
+import { LazyArticle, preloadArticle } from "@/components/stories/LazyArticle";
+import type { StoryTitles } from "@/lib/content";
 import type { ElementCategoryId } from "@/types/element";
 import { CategoryLegend } from "./CategoryLegend";
 import { DraggablePanel } from "./DraggablePanel";
@@ -35,8 +36,6 @@ const VIEW_NAV_IDS: Record<ExplorerView, string> = {
   "3d": "periodic-table-3d",
 };
 
-type Reading = { kind: "category"; id: ElementCategoryId } | { kind: "story"; number: number } | null;
-
 export function viewFromPathname(pathname: string | null): ExplorerView {
   return pathname === VIEW_ROUTES["3d"] ? "3d" : "2d";
 }
@@ -52,7 +51,7 @@ const PeriodicTable3D = dynamic(() => import("@/components/three-d/PeriodicTable
 });
 
 /** Composes the explorer; owns no data logic beyond wiring useElements. */
-export function PeriodicExplorer() {
+export function PeriodicExplorer({ storyTitles }: { storyTitles: StoryTitles }) {
   const view = viewFromPathname(usePathname());
   const state = useElements();
   const detailsRef = useRef<HTMLDivElement>(null);
@@ -67,7 +66,7 @@ export function PeriodicExplorer() {
   // The details panel can be closed; choosing any element opens it again.
   const [panelOpen, setPanelOpen] = useState(true);
   // What the panel shows besides element details: a category guide or a story.
-  const [reading, setReading] = useState<Reading>(null);
+  const [reading, setReading] = useState<Reading | null>(null);
   // 3D atom view stays open across elements (the card remounts per element).
   const [atomOpen, setAtomOpen] = useState(false);
   // Direction the next card slides in from (set by ‹ › and swipes).
@@ -140,8 +139,6 @@ export function PeriodicExplorer() {
   });
   const showSheet = isPhone && panelOpen && (state.selected !== null || reading !== null);
 
-  const guide = reading?.kind === "category" ? getCategoryGuide(reading.id) : undefined;
-  const story = reading?.kind === "story" ? getElementStory(reading.number) : undefined;
   // Closed or torn off: the table takes the panel's column and scales up.
   const tableFullWidth = panelDrag.floating || !panelOpen;
 
@@ -241,11 +238,13 @@ export function PeriodicExplorer() {
                 />
               </SceneBoundary>
             )}
-            <CategoryLegend
-              elements={state.elements}
-              highlighted={state.highlightedCategory}
-              onToggle={toggleLegendCategory}
-            />
+            <div onPointerEnter={preloadArticle} onFocus={preloadArticle}>
+              <CategoryLegend
+                elements={state.elements}
+                highlighted={state.highlightedCategory}
+                onToggle={toggleLegendCategory}
+              />
+            </div>
           </div>
 
           {panelOpen && (
@@ -263,25 +262,15 @@ export function PeriodicExplorer() {
               >
                 <DraggablePanel title="元素資訊" panelRef={panelRef} drag={panelDrag} onClose={closePanel}>
                   {/* On wide screens the panel's title bar carries the close button. */}
-                  {guide || story ? (
+                  {reading ? (
                     <div className="details-panel">
-                      {guide ? (
-                        <ArticleView
-                          kind="category"
-                          guide={guide}
-                          onBack={() => setReading(null)}
-                          backLabel={state.selected ? "返回元素資訊" : "返回"}
-                          onSelectElement={selectElement}
-                        />
-                      ) : (
-                        <ArticleView
-                          kind="story"
-                          story={story!}
-                          onBack={() => setReading(null)}
-                          onSelectElement={selectElement}
-                          onOpenCategory={openCategory}
-                        />
-                      )}
+                      <LazyArticle
+                        reading={reading}
+                        onBack={() => setReading(null)}
+                        backLabel={state.selected ? "返回元素資訊" : "返回"}
+                        onSelectElement={selectElement}
+                        onOpenCategory={openCategory}
+                      />
                     </div>
                   ) : (
                     <div className="card-swipe" {...swipe}>
@@ -299,6 +288,7 @@ export function PeriodicExplorer() {
                       <div key={selectedNumber ?? "empty"} className="card-slide" data-from={slideFrom ?? undefined}>
                         <ElementDetails
                           element={state.selected}
+                          storyTitle={state.selected && (storyTitles[state.selected.number] ?? null)}
                           onClose={closePanel}
                           showClose={!isWide}
                           onOpenCategory={openCategory}

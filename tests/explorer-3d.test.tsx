@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PeriodicExplorer, viewFromPathname } from "@/components/periodic-table/PeriodicExplorer";
+import { STORY_TITLES } from "@/lib/content";
 
 const pathname = vi.hoisted(() => ({ current: "/3d" }));
 vi.mock("next/navigation", () => ({ usePathname: () => pathname.current }));
@@ -20,7 +21,7 @@ describe("viewFromPathname", () => {
 
 describe("PeriodicExplorer in 3D view", () => {
   it("marks 3D as current in the view toggle and the side menu", async () => {
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     const toggle = screen.getByRole("navigation", { name: "檢視模式" });
     expect(within(toggle).getByRole("link", { name: /3D/ })).toHaveAttribute("aria-current", "page");
     expect(within(toggle).getByRole("link", { name: /2D/ })).not.toHaveAttribute("aria-current");
@@ -32,14 +33,14 @@ describe("PeriodicExplorer in 3D view", () => {
   });
 
   it("falls back without WebGL and offers a way back to 2D", async () => {
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     expect(await screen.findByText("暫時無法顯示 3D")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "回到 2D 週期表" })).toHaveAttribute("href", "/");
   });
 
   it("switches arrangement and selects elements from the keyboard picker", async () => {
     const user = userEvent.setup();
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     const arrangements = await screen.findByRole("group", { name: "3D 排列方式" });
     const sphere = within(arrangements).getByRole("button", { name: "球體" });
     await user.click(sphere);
@@ -52,7 +53,7 @@ describe("PeriodicExplorer in 3D view", () => {
 
   it("limits the picker to elements matching the search", async () => {
     const user = userEvent.setup();
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     await user.type(screen.getByRole("combobox", { name: /搜尋/ }), "氧");
     const picker = await screen.findByRole("combobox", { name: "從 3D 場景選取元素" });
     // Placeholder + the single match.

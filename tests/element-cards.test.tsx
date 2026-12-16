@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { PeriodicExplorer } from "@/components/periodic-table/PeriodicExplorer";
+import { STORY_TITLES } from "@/lib/content";
 
 const tile = (name: RegExp) => screen.getByRole("button", { name });
 /** Title of the element card (the side menu also has level-2 headings). */
@@ -16,7 +17,7 @@ function swipe(el: HTMLElement, dx: number, dy = 0, pointerType = "touch") {
 describe("element card browsing", () => {
   it("steps to the previous and next element with ‹ ›, disabled at the ends", async () => {
     const user = userEvent.setup();
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     await user.click(tile(/^26 號元素 鐵/));
     expect(screen.getByText("26 / 118")).toBeInTheDocument();
 
@@ -33,7 +34,7 @@ describe("element card browsing", () => {
 
   it("browses only the highlighted category while a filter is active", async () => {
     const user = userEvent.setup();
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     await user.click(screen.getByRole("button", { name: /^稀有氣體/ }));
     await user.click(tile(/^10 號元素 氖/));
     expect(screen.getByText(/2 \/ 7/)).toBeInTheDocument();
@@ -44,7 +45,7 @@ describe("element card browsing", () => {
 
   it("swipes between elements on touch, and ignores mouse drags and vertical scrolls", async () => {
     const user = userEvent.setup();
-    render(<PeriodicExplorer />);
+    render(<PeriodicExplorer storyTitles={STORY_TITLES} />);
     await user.click(tile(/^26 號元素 鐵/));
 
     swipe(card(), -120); // swipe left → next

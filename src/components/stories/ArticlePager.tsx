@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { getStoryPosition } from "@/lib/stories-nav";
+import { getStoryPosition } from "@/lib/reading-order";
 
 /** Previous / next article in the reading order (category guides, then elements). */
 export function ArticlePager({ href }: { href: string }) {

@@ -1,5 +1,6 @@
 import { JsonLd } from "@/components/layout/JsonLd";
 import { StoriesOverview } from "@/components/stories/StoriesOverview";
+import { GUIDE_SUMMARIES, STORY_TITLES } from "@/lib/content";
 import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { STORIES_HOME } from "@/lib/stories-nav";
 
@@ -13,7 +14,7 @@ export default function StoriesPage() {
   return (
     <>
       <JsonLd data={breadcrumbJsonLd([{ name: "元素故事", path: STORIES_HOME }])} />
-      <StoriesOverview />
+      <StoriesOverview guides={GUIDE_SUMMARIES} storyTitles={STORY_TITLES} />
     </>
   );
 }

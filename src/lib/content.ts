@@ -6,6 +6,9 @@ import type { ElementCategoryId } from "@/types/element";
 
 /**
  * Science-communication content: category guides and element stories.
+ * This module carries every article, so only server components and the lazily loaded ExplorerArticle import it
+ * (npm run site:check fails if a story reaches a page's initial scripts). Other client components get
+ * GUIDE_SUMMARIES or STORY_TITLES as props.
  * Elements are referenced by atomic number and categories by id, so basic
  * element data lives only in public/data/elements.json.
  */
@@ -86,6 +89,26 @@ for (const [date, numbers] of Object.entries(referencesFile.elementPagesRead as 
 
 const GUIDES_BY_ID = new Map(CATEGORY_GUIDES.map((g) => [g.id, g]));
 const STORIES_BY_NUMBER = new Map(ELEMENT_STORIES.map((s) => [s.elementNumber, s]));
+
+/** What lists of guides show, without the guides themselves. */
+export interface GuideSummary {
+  id: ElementCategoryId;
+  nameZh: string;
+  definitionZh: string;
+  statusZh: string;
+}
+
+export const GUIDE_SUMMARIES: GuideSummary[] = CATEGORY_GUIDES.map((g) => ({
+  id: g.id,
+  nameZh: g.nameZh,
+  definitionZh: g.definitionZh,
+  statusZh: VERIFICATION_LABELS[g.verification.status],
+}));
+
+/** Story titles by atomic number; an element without a story has no entry. */
+export type StoryTitles = Readonly<Record<number, string | undefined>>;
+
+export const STORY_TITLES: StoryTitles = Object.fromEntries(ELEMENT_STORIES.map((s) => [s.elementNumber, s.title]));
 
 export function getCategoryGuide(id: ElementCategoryId): CategoryGuide | undefined {
   return GUIDES_BY_ID.get(id);

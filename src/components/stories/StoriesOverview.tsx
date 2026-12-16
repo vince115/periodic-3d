@@ -3,25 +3,26 @@
 import Link from "next/link";
 import { useState, type KeyboardEvent } from "react";
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight } from "lucide-react";
-import { CATEGORY_GUIDES, ELEMENT_STORIES, VERIFICATION_LABELS, getElementStory } from "@/lib/content";
+import { ELEMENTS } from "@/data/elements";
+import type { GuideSummary, StoryTitles } from "@/lib/content";
 import { categoryStyle } from "@/lib/element-colors";
 import {
   PERIODS,
-  STORY_PAGES,
   categoryPath,
   elementPath,
   elementsInCategory,
   elementsInPeriod,
 } from "@/lib/stories-nav";
+import { IntentLink } from "./IntentLink";
 
-const TABS = [
-  { id: "categories", label: "分類導讀", count: CATEGORY_GUIDES.length },
-  { id: "elements", label: "元素介紹", count: STORY_PAGES.length - CATEGORY_GUIDES.length },
-] as const;
-type TabId = (typeof TABS)[number]["id"];
+type TabId = "categories" | "elements";
 
 /** Landing page of /stories: reading order, then one tab per part. */
-export function StoriesOverview() {
+export function StoriesOverview({ guides, storyTitles }: { guides: GuideSummary[]; storyTitles: StoryTitles }) {
+  const tabs: { id: TabId; label: string; count: number }[] = [
+    { id: "categories", label: "分類導讀", count: guides.length },
+    { id: "elements", label: "元素介紹", count: ELEMENTS.length },
+  ];
   const [tab, setTab] = useState<TabId>("categories");
   const [period, setPeriod] = useState<number>(1);
 
@@ -43,18 +44,18 @@ export function StoriesOverview() {
         </nav>
         <h1 className="mt-1 text-2xl font-[653] leading-8 text-white">元素故事</h1>
         <p className="mt-2 max-w-4xl text-sm leading-relaxed text-slate-400">
-          先從 {CATEGORY_GUIDES.length} 篇分類導讀認識各類元素的共同特性，再逐一閱讀 118 種元素的介紹。
-          每個元素都有一頁，附上有來源的基本資料與一篇科學故事（共 {ELEMENT_STORIES.length} 篇）；
+          先從 {guides.length} 篇分類導讀認識各類元素的共同特性，再逐一閱讀 118 種元素的介紹。
+          每個元素都有一頁，附上有來源的基本資料與一篇科學故事（共 {Object.keys(storyTitles).length} 篇）；
           每篇都標示參考來源與查核狀態，來源之間說法不一時會並陳差異。
         </p>
-        <Link href={STORY_PAGES[0].href} className="story-start">
+        <Link href={categoryPath(guides[0].id)} className="story-start">
           從第一篇開始閱讀
           <ArrowRight aria-hidden className="size-4" />
         </Link>
       </div>
 
       <div role="tablist" aria-label="元素故事分類" className="segmented self-start">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <button
             key={t.id}
             id={`stories-tab-${t.id}`}
@@ -76,16 +77,16 @@ export function StoriesOverview() {
       {tab === "categories" ? (
         <section id="stories-panel-categories" role="tabpanel" aria-labelledby="stories-tab-categories">
           <ul className="story-card-grid">
-            {CATEGORY_GUIDES.map((g, i) => (
+            {guides.map((g, i) => (
               <li key={g.id}>
-                <Link href={categoryPath(g.id)} className="story-card" style={categoryStyle(g.id)}>
+                <IntentLink href={categoryPath(g.id)} className="story-card" style={categoryStyle(g.id)}>
                   <span className="text-xs text-slate-400">
                     第 {i + 1} 篇 · {elementsInCategory(g.id).length} 種元素
                   </span>
                   <span className="text-base font-semibold text-white">{g.nameZh}</span>
                   <span className="line-clamp-3 text-sm leading-relaxed text-slate-300">{g.definitionZh}</span>
-                  <span className="mt-auto text-xs text-slate-500">{VERIFICATION_LABELS[g.verification.status]}</span>
-                </Link>
+                  <span className="mt-auto text-xs text-slate-500">{g.statusZh}</span>
+                </IntentLink>
               </li>
             ))}
           </ul>
@@ -98,22 +99,22 @@ export function StoriesOverview() {
           </h2>
           <ul className="story-element-grid">
             {elementsInPeriod(period).map((el) => {
-              const story = getElementStory(el.number);
+              const storyTitle = storyTitles[el.number];
               return (
                 <li key={el.number}>
-                  <Link href={elementPath(el.number)} className="story-element" style={categoryStyle(el.category)}>
+                  <IntentLink href={elementPath(el.number)} className="story-element" style={categoryStyle(el.category)}>
                     <span className="font-mono text-xs tabular-nums text-slate-400">{el.number}</span>
                     <span className="text-xl font-semibold leading-tight text-white">{el.symbol}</span>
                     <span className="text-sm text-slate-200">{el.nameZh}</span>
-                    {story ? (
+                    {storyTitle ? (
                       <span className="story-element__story">
                         <BookOpen aria-hidden className="size-3" />
-                        {story.title}
+                        {storyTitle}
                       </span>
                     ) : (
                       <span className="text-[11px] text-slate-500">故事撰寫中</span>
                     )}
-                  </Link>
+                  </IntentLink>
                 </li>
               );
             })}

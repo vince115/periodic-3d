@@ -1,11 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import type { ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { BookOpen, Library } from "lucide-react";
-import { CATEGORY_GUIDES, getElementStory } from "@/lib/content";
 import { getElementByNumber } from "@/data/elements";
+import type { GuideSummary } from "@/lib/content";
 import {
   PERIODS,
   STORIES_HOME,
@@ -13,12 +12,19 @@ import {
   elementPath,
   elementsInPeriod,
 } from "@/lib/stories-nav";
+import { IntentLink } from "./IntentLink";
+
+interface StoriesNavProps {
+  guides: Pick<GuideSummary, "id" | "nameZh">[];
+  /** Elements whose science story is already published. */
+  storyNumbers: number[];
+}
 
 /**
  * Table of contents for /stories: category guides, then elements grouped by
  * period. A sidebar on wide screens, a jump menu on narrow ones.
  */
-export function StoriesNav() {
+export function StoriesNav({ guides, storyNumbers }: StoriesNavProps) {
   const pathname = usePathname();
   const router = useRouter();
   const currentNumber = Number(pathname.match(/^\/stories\/elements\/(\d+)$/)?.[1]);
@@ -38,7 +44,7 @@ export function StoriesNav() {
         >
           <option value={STORIES_HOME}>元素故事總覽</option>
           <optgroup label="分類導讀">
-            {CATEGORY_GUIDES.map((g) => (
+            {guides.map((g) => (
               <option key={g.id} value={categoryPath(g.id)}>
                 {g.nameZh}
               </option>
@@ -64,7 +70,7 @@ export function StoriesNav() {
 
         <h2 className="stories-toc__heading">分類導讀</h2>
         <ul>
-          {CATEGORY_GUIDES.map((g) => (
+          {guides.map((g) => (
             <li key={g.id}>
               <TocLink href={categoryPath(g.id)} pathname={pathname}>
                 {g.nameZh}
@@ -95,7 +101,9 @@ export function StoriesNav() {
                     <span className="min-w-0 flex-1 truncate">
                       {el.nameZh} <span className="text-slate-500">{el.symbol}</span>
                     </span>
-                    <StoryMark number={el.number} />
+                    {storyNumbers.includes(el.number) && (
+                      <BookOpen aria-label="已有科學故事" role="img" className="size-3.5 shrink-0 text-sky-300" />
+                    )}
                   </TocLink>
                 </li>
               ))}
@@ -110,15 +118,8 @@ export function StoriesNav() {
 function TocLink({ href, pathname, children }: { href: string; pathname: string; children: ReactNode }) {
   const active = pathname === href;
   return (
-    <Link href={href} className="stories-toc__link" aria-current={active ? "page" : undefined}>
+    <IntentLink href={href} className="stories-toc__link" aria-current={active ? "page" : undefined}>
       {children}
-    </Link>
+    </IntentLink>
   );
-}
-
-/** Marks elements whose science story is already published. */
-function StoryMark({ number }: { number: number }) {
-  return getElementStory(number) ? (
-    <BookOpen aria-label="已有科學故事" role="img" className="size-3.5 shrink-0 text-sky-300" />
-  ) : null;
 }
