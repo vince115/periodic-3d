@@ -1,6 +1,6 @@
 # Periodic 3D
 
-繁體中文優先的互動式元素週期表。第一階段為 2D 週期表、搜尋、分類圖例與元素詳細資訊；第二階段將以相同資料建立 Three.js／React Three Fiber 3D 場景。
+繁體中文優先的互動式元素週期表。提供 2D 與 3D（Three.js／React Three Fiber）週期表、搜尋、分類標示、3D 原子殼層，以及 10 篇分類導讀與 118 篇元素故事。
 
 ## 開發
 
@@ -12,12 +12,26 @@ npm run dev          # http://localhost:3000
 | 指令 | 用途 |
 | --- | --- |
 | `npm test` | Vitest：資料完整性、版面、搜尋、元件互動 |
-| `npm run typecheck` | `tsc --noEmit`（strict） |
+| `npm run typecheck` | 產生路由型別後執行 `tsc --noEmit`（strict） |
 | `npm run lint` | ESLint |
-| `npm run build` | Production build（靜態輸出） |
+| `npm run build` | Production build，靜態網站輸出至 `out/` |
 | `npm run data:build` | 由 `data-sources/` 重新產生 `public/data/elements.json` |
 | `npm run data:check` | 確認 `elements.json` 與來源同步 |
-| `npm run check` | 以上全部 |
+| `npm run check` | 資料同步、型別、ESLint、測試與 build |
+
+## 部署
+
+全站為靜態匯出（`output: "export"`），沒有伺服器端程式，`out/` 可放在任何靜態網站主機。
+
+Cloudflare Pages 連接此 GitHub 儲存庫時的設定：
+
+| 設定 | 值 |
+| --- | --- |
+| Framework preset | Next.js (Static HTML Export) |
+| Build command | `npx next build` |
+| Build output directory | `out` |
+
+靜態匯出不支援 Server Actions、伺服器端 API、重新導向設定與 `next/image` 自動最佳化，新增照片前請先壓縮。
 
 ## 結構
 
@@ -25,11 +39,13 @@ npm run dev          # http://localhost:3000
 data-sources/                 原始資料（可追溯）與繁中名稱／簡介
 scripts/build-elements.mjs    合併、正規化並交叉核對 → public/data/elements.json
 src/types/element.ts          資料型別
-src/data/                     categories.ts（分類定義）、elements.ts（資料入口）
+src/data/                     categories.ts（分類定義）、elements.ts（資料入口）、navigation.ts（主選單）
+src/content/                  分類導讀、元素故事與參考文獻（格式與查核流程見 docs/content-schema.md）
 src/lib/                      element-layout（網格位置、鍵盤導覽）、element-utils（搜尋、格式化）、element-colors、atom-model（原子殼層 3D 座標）、webgl-support
 src/hooks/useElements.ts      選取／搜尋／分類標示狀態（2D 與 3D 共用）
 src/components/periodic-table PeriodicExplorer、PeriodicTable2D、ElementTile2D、ElementDetails、ElementSearch、CategoryLegend
-src/components/three-d        AtomViewer（3D 原子殼層，延遲載入）、SceneCanvas／CameraControls／SceneBoundary（共用 R3F 基礎）、PeriodicTable3D（第二階段整合點）
+src/components/three-d        AtomViewer（3D 原子殼層，延遲載入）、SceneCanvas／CameraControls／SceneBoundary（共用 R3F 基礎）、PeriodicTable3D（3D 週期表）
+src/components/stories        /stories 的總覽、目錄、導讀與故事頁面
 tests/                        Vitest 測試
 ```
 
