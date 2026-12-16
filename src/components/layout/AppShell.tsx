@@ -23,8 +23,8 @@ const ROOMY_QUERY = "(min-width: 1600px)";
 type SidebarPreference = "auto" | "expanded" | "collapsed";
 
 interface AppShellProps {
-  /** NAV_SECTIONS item id of the current page. */
-  activeNavId: string;
+  /** NAV_SECTIONS item id of the current page; none on the 404 page. */
+  activeNavId?: string;
   search?: ReactNode;
   navbarTrailing?: ReactNode;
   children: ReactNode;
@@ -75,7 +75,7 @@ export function AppShell({ activeNavId, search, navbarTrailing, children }: AppS
   );
 }
 
-function MenuDrawer({ activeId, onClose }: { activeId: string; onClose: () => void }) {
+function MenuDrawer({ activeId, onClose }: { activeId?: string; onClose: () => void }) {
   const closeButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {

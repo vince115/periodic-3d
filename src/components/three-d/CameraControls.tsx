@@ -2,8 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { useThree } from "@react-three/fiber";
-import { PerspectiveCamera, Spherical, Vector3 } from "three";
+import { PerspectiveCamera, Vector3 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { moveCamera, type CameraRotation } from "@/lib/camera-rotation";
 
 interface CameraControlsProps {
   /** Changing this re-frames the camera to `fit`. */
@@ -14,7 +15,7 @@ interface CameraControlsProps {
   margin?: number;
   zoom?: number;
   /** [azimuth, elevation] offsets in radians, driven by the button controls. */
-  rotation?: [number, number];
+  rotation?: CameraRotation;
 }
 
 /**
@@ -80,11 +81,7 @@ export function CameraControls({
 
   const [azimuth, elevation] = rotation;
   useEffect(() => {
-    const spherical = new Spherical().setFromVector3(camera.position);
-    spherical.theta += azimuth - previousRotation.current[0];
-    spherical.phi -= elevation - previousRotation.current[1];
-    spherical.makeSafe();
-    camera.position.setFromSpherical(spherical);
+    moveCamera(camera.position, previousRotation.current, [azimuth, elevation]);
     camera.lookAt(new Vector3());
     previousRotation.current = [azimuth, elevation];
     controls.current?.update();

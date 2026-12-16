@@ -6,6 +6,7 @@ import { type InstancedMesh, Matrix4 } from "three";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Minus, Plus, RotateCcw } from "lucide-react";
 import { createAtomModel, type AtomPoint } from "@/lib/atom-model";
 import { useTheme } from "@/hooks/useTheme";
+import { turn, type CameraRotation, type TurnDirection } from "@/lib/camera-rotation";
 import { CATEGORY_COLORS, shellColors } from "@/lib/element-colors";
 import type { ChemicalElement } from "@/types/element";
 import { CameraControls } from "./CameraControls";
@@ -18,7 +19,6 @@ export interface AtomViewerProps {
 const ZOOM_MIN = 0.65;
 const ZOOM_MAX = 1.9;
 const ZOOM_STEP = 0.15;
-const ELEVATION_LIMIT = 1.2;
 
 /** One instanced draw call per shell instead of one mesh per electron. */
 function ElectronMarkers({ positions, color }: { positions: readonly AtomPoint[]; color: string }) {
@@ -57,15 +57,11 @@ export default function AtomViewer({ element }: AtomViewerProps) {
     return { width: extent, height: extent };
   }, [model.radius]);
 
-  const [rotation, setRotation] = useState<[number, number]>([0, 0]);
+  const [rotation, setRotation] = useState<CameraRotation>([0, 0]);
   const [zoom, setZoom] = useState(1);
   const [resetKey, setResetKey] = useState(0);
 
-  const rotate = (horizontal: number, vertical: number) =>
-    setRotation(([azimuth, elevation]) => [
-      azimuth + horizontal,
-      Math.max(-ELEVATION_LIMIT, Math.min(ELEVATION_LIMIT, elevation + vertical)),
-    ]);
+  const rotate = (direction: TurnDirection) => setRotation((rotation) => turn(rotation, direction));
 
   const reset = () => {
     setRotation([0, 0]);
@@ -119,16 +115,16 @@ export default function AtomViewer({ element }: AtomViewerProps) {
 
       <div className="flex flex-wrap justify-between gap-2">
         <div role="group" aria-label="旋轉原子模型" className="flex gap-1">
-          <button type="button" className="atom-control" aria-label="向左旋轉" title="向左旋轉" onClick={() => rotate(-0.25, 0)}>
+          <button type="button" className="atom-control" aria-label="向左旋轉" title="向左旋轉" onClick={() => rotate("left")}>
             <ArrowLeft aria-hidden className="size-4" />
           </button>
-          <button type="button" className="atom-control" aria-label="向右旋轉" title="向右旋轉" onClick={() => rotate(0.25, 0)}>
+          <button type="button" className="atom-control" aria-label="向右旋轉" title="向右旋轉" onClick={() => rotate("right")}>
             <ArrowRight aria-hidden className="size-4" />
           </button>
-          <button type="button" className="atom-control" aria-label="向上旋轉" title="向上旋轉" onClick={() => rotate(0, -0.2)}>
+          <button type="button" className="atom-control" aria-label="向上旋轉" title="向上旋轉" onClick={() => rotate("up")}>
             <ArrowUp aria-hidden className="size-4" />
           </button>
-          <button type="button" className="atom-control" aria-label="向下旋轉" title="向下旋轉" onClick={() => rotate(0, 0.2)}>
+          <button type="button" className="atom-control" aria-label="向下旋轉" title="向下旋轉" onClick={() => rotate("down")}>
             <ArrowDown aria-hidden className="size-4" />
           </button>
         </div>

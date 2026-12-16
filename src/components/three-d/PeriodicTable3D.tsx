@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useTheme } from "@/hooks/useTheme";
+import { turn, type CameraRotation, type TurnDirection } from "@/lib/camera-rotation";
 import { CATEGORY_COLORS } from "@/lib/element-colors";
 import {
   CARD_SIZE,
@@ -58,7 +59,6 @@ const TEXTURE = { width: 216, height: 260 } as const;
 const ZOOM = { min: 0.6, max: 3, step: 0.2 } as const;
 /** Head-on framing for the flat table: just enough room for the selection ring. */
 const TABLE_MARGIN = 1.04;
-const ELEVATION_LIMIT = 1.2;
 /** Pointer travel (px) above which a press is an orbit drag, not a click. */
 const CLICK_TOLERANCE = 5;
 
@@ -209,7 +209,7 @@ export default function PeriodicTable3D({
 }: PeriodicTable3DProps) {
   const [layout, setLayout] = useState<TableLayout3D>("table");
   const [zoom, setZoom] = useState(1);
-  const [rotation, setRotation] = useState<[number, number]>([0, 0]);
+  const [rotation, setRotation] = useState<CameraRotation>([0, 0]);
   const [resetKey, setResetKey] = useState(0);
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const theme = useTheme();
@@ -227,11 +227,7 @@ export default function PeriodicTable3D({
     setResetKey((k) => k + 1);
   };
 
-  const rotate = (horizontal: number, vertical: number) =>
-    setRotation(([azimuth, elevation]) => [
-      azimuth + horizontal,
-      Math.max(-ELEVATION_LIMIT, Math.min(ELEVATION_LIMIT, elevation + vertical)),
-    ]);
+  const rotate = (direction: TurnDirection) => setRotation((rotation) => turn(rotation, direction));
 
   return (
     <section aria-label="3D 元素週期表" className="flex flex-col gap-3">
@@ -292,16 +288,16 @@ export default function PeriodicTable3D({
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div role="group" aria-label="3D 視角控制" className="flex flex-wrap gap-1">
-          <button type="button" className="atom-control" aria-label="向左旋轉" title="向左旋轉" onClick={() => rotate(-0.25, 0)}>
+          <button type="button" className="atom-control" aria-label="向左旋轉" title="向左旋轉" onClick={() => rotate("left")}>
             <ChevronLeft aria-hidden className="size-4" />
           </button>
-          <button type="button" className="atom-control" aria-label="向右旋轉" title="向右旋轉" onClick={() => rotate(0.25, 0)}>
+          <button type="button" className="atom-control" aria-label="向右旋轉" title="向右旋轉" onClick={() => rotate("right")}>
             <ChevronRight aria-hidden className="size-4" />
           </button>
-          <button type="button" className="atom-control" aria-label="向上旋轉" title="向上旋轉" onClick={() => rotate(0, 0.2)}>
+          <button type="button" className="atom-control" aria-label="向上旋轉" title="向上旋轉" onClick={() => rotate("up")}>
             <ChevronUp aria-hidden className="size-4" />
           </button>
-          <button type="button" className="atom-control" aria-label="向下旋轉" title="向下旋轉" onClick={() => rotate(0, -0.2)}>
+          <button type="button" className="atom-control" aria-label="向下旋轉" title="向下旋轉" onClick={() => rotate("down")}>
             <ChevronDown aria-hidden className="size-4" />
           </button>
           <button

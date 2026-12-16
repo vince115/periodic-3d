@@ -5,7 +5,7 @@ import { FlaskConical } from "lucide-react";
 import { NAV_SECTIONS, type NavItem } from "@/data/navigation";
 
 interface MenuListProps {
-  activeId: string;
+  activeId?: string;
   /** Called after following a link (closes the mobile drawer). */
   onNavigate?: () => void;
 }
