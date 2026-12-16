@@ -92,8 +92,9 @@ const image = await fetch(`${origin}/og.png`);
 if (image.headers.get("content-type") !== "image/png") problems.push(`og.png: ${image.status}`);
 
 for (const path of ["/no-such-page", "/stories/elements/0", "/stories/elements/119"]) {
-  const { status } = await fetch(origin + path, { redirect: "manual" });
-  if (status !== 404) problems.push(`${status} ${path} (expected 404)`);
+  const response = await fetch(origin + path, { redirect: "manual" });
+  if (response.status !== 404) problems.push(`${response.status} ${path} (expected 404)`);
+  if (!(await response.text()).includes("回到首頁的元素週期表")) problems.push(`${path} does not show the site's 404 page`);
 }
 
 console.log(`${seen.size} addresses, ${pages.size} pages (${listed.length} in the sitemap), ${(bytes / 1e6).toFixed(1)} MB, ${problems.length} problems`);
