@@ -9,7 +9,7 @@ import { authorName, plainText } from "./commons-text.mjs";
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(`../data-sources/${path}`, import.meta.url), "utf8"));
 const { images } = readJson("element-images.json");
-const { credits } = readJson("element-image-curation.json");
+const { credits, licenseUrls } = readJson("element-image-curation.json");
 const photos = Object.entries(images);
 const problems = [];
 
@@ -39,7 +39,7 @@ for (let i = 0; i < photos.length; i += 40) {
     const compare = {
       author: [photo.author, credits[photo.z] ?? authorName(now.Artist?.value)],
       license: [photo.license, plainText(now.LicenseShortName?.value)],
-      licenseUrl: [photo.licenseUrl, plainText(now.LicenseUrl?.value) || null],
+      licenseUrl: [photo.licenseUrl, licenseUrls[photo.z] ?? (plainText(now.LicenseUrl?.value) || null)],
       restrictions: ["", plainText(now.Restrictions?.value)],
     };
     for (const [field, [recorded, current]] of Object.entries(compare)) {

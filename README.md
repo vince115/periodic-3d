@@ -63,3 +63,7 @@ wrangler.jsonc、tools/deploy   Cloudflare 部署設定與獨立安裝的 Wrangl
 - 109–118 號元素的分類與電子排布為理論預測（`categoryPredicted`、`electronConfigurationPredicted`）。
 - 部分元素的最穩定同位素尚無定論，候選值保存在 `massNumberAlternatives`。
 - 105–108、117、118 號元素的中文字位於 CJK 擴充區，舊系統字型可能無法顯示。
+
+## 授權
+
+專案尚未選定授權，原創內容保留所有權利。照片、資料、字型與套件依各自的條款授權，見 [docs/licenses.md](docs/licenses.md)。

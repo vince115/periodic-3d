@@ -147,7 +147,7 @@ for (const [z] of candidates) {
     captionZh,
     author,
     license,
-    licenseUrl: plainText(m.LicenseUrl?.value) || null,
+    licenseUrl: curation.licenseUrls[String(z)] ?? (plainText(m.LicenseUrl?.value) || null),
     sourceUrl: info.descriptionurl,
     file: info.file,
   };
