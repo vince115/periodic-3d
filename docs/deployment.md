@@ -2,7 +2,9 @@
 
 全站為靜態匯出（`output: "export"`），由 Cloudflare Workers Static Assets 提供 `out/`。沒有 Worker 程式（`wrangler.jsonc` 沒有 `main`），不使用 OpenNext、SSR、KV、D1 或 R2，靜態檔案的請求不計費。
 
-正式網址：<https://periodic-3d.vince115.workers.dev>
+正式網址：<https://periodic.nanguado.com>
+
+這是綁在 Worker `periodic-3d` 上的 Cloudflare 自訂網域（nanguado.com 由 Cloudflare 代管 DNS，紀錄與 HTTPS 憑證由 Cloudflare 自動建立）。原本的 <https://periodic-3d.vince115.workers.dev> 仍可開啟，內容相同；canonical、sitemap 與社群預覽都指向自訂網域，搜尋引擎會以它為準。
 
 ## 自動部署
 
@@ -53,7 +55,7 @@ npm run deploy                   # 檢查、建置、部署、等待生效、掃
 
 只接受乾淨且等於 `origin/main` 的工作目錄，使用本機的 Wrangler 登入狀態（`tools/deploy/node_modules/.bin/wrangler login`）。憑證不可放進儲存庫。
 
-只掃描線上網站：`npm run site:check`。查詢線上是哪個 commit：<https://periodic-3d.vince115.workers.dev/version.json>。
+只掃描線上網站：`npm run site:check`。查詢線上是哪個 commit：<https://periodic.nanguado.com/version.json>。
 
 ## 網址規則
 

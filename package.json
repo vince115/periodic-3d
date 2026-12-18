@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "license": "MIT",
-  "homepage": "https://periodic-3d.vince115.workers.dev",
+  "homepage": "https://periodic.nanguado.com",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

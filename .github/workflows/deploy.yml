@@ -77,7 +77,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: cloudflare-production
-      url: https://periodic-3d.vince115.workers.dev
+      url: https://periodic.nanguado.com
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:

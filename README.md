@@ -21,7 +21,7 @@ npm run dev          # http://localhost:3000
 
 ## 部署
 
-正式網址：<https://periodic-3d.vince115.workers.dev>
+正式網址：<https://periodic.nanguado.com>
 
 全站為靜態匯出（`output: "export"`），沒有伺服器端程式，以 Cloudflare Workers Static Assets 提供 `out/`。
 
