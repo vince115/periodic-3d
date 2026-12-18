@@ -44,19 +44,15 @@ describe("AppShell", () => {
     }
   });
 
-  it("marks the current page and disables coming-soon items", () => {
+  it("marks the current page and links every item", () => {
     mockViewport(1920);
     renderShell();
     const nav = screen.getByRole("navigation", { name: "主選單" });
     expect(within(nav).getByRole("link", { name: /元素週期表/ })).toHaveAttribute("aria-current", "page");
     expect(within(nav).getByRole("link", { name: /3D 週期表/ })).toHaveAttribute("href", "/3d");
     expect(within(nav).getByRole("link", { name: /元素故事/ })).toHaveAttribute("href", "/stories");
-    for (const label of ["週期表遊戲"]) {
-      const item = within(nav).getByText(label).closest(".side-menu__item")!;
-      expect(item, label).toHaveAttribute("aria-disabled", "true");
-      expect(item.tagName, label).not.toBe("A");
-      expect(item, label).toHaveTextContent("即將推出");
-    }
+    expect(within(nav).getByRole("link", { name: /週期表遊戲/ })).toHaveAttribute("href", "/game");
+    expect(within(nav).queryByText("即將推出")).toBeNull();
   });
 
   it("toggles between full menu and icon rail on desktop", async () => {
