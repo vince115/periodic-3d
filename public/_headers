@@ -3,3 +3,7 @@
   Strict-Transport-Security: max-age=63072000
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
+
+# Without a charset browsers guess the encoding, and the Chinese text turns to gibberish.
+/third-party-notices.txt
+  Content-Type: text/plain; charset=utf-8

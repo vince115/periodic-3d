@@ -94,6 +94,8 @@ if (!robots.includes(`Sitemap: ${homepage}/sitemap.xml`)) problems.push("robots.
 if (/^Disallow: *\/ *$/im.test(robots)) problems.push("robots.txt blocks the site");
 const image = await fetch(`${origin}/og.png`);
 if (image.headers.get("content-type") !== "image/png") problems.push(`og.png: ${image.status}`);
+const notices = await fetch(`${origin}/third-party-notices.txt`);
+if (!/charset=utf-8/i.test(notices.headers.get("content-type") ?? "")) problems.push("third-party-notices.txt is served without charset=utf-8");
 
 for (const path of ["/no-such-page", "/stories/elements/0", "/stories/elements/119"]) {
   const response = await fetch(origin + path, { redirect: "manual" });
