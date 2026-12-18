@@ -4,6 +4,6 @@
 
 | 檔案 | 來源 |
 | --- | --- |
-| `lato-OFL.txt`、`geist-mono-OFL.txt` | [google/fonts](https://github.com/google/fonts/tree/main/ofl) |
+| `geist-mono-OFL.txt` | [google/fonts](https://github.com/google/fonts/tree/main/ofl) |
 | `react-three-fiber-LICENSE.txt` | [pmndrs/react-three-fiber](https://github.com/pmndrs/react-three-fiber/blob/master/LICENSE) |
 | `los-alamos-notice.txt` | Commons 的 [PD-LosAlamos](https://commons.wikimedia.org/wiki/Template:PD-LosAlamos) 範本轉載的 LANL 聲明 |

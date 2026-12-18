@@ -69,7 +69,6 @@ export function thirdPartyNotices(): string {
     ...photos,
     `94 鈽與 93 錼的照片來自 Los Alamos National Laboratory，依其要求附上聲明：\n\n${thirdParty("los-alamos-notice.txt")}`,
     heading("字型"),
-    `Lato\n\n${thirdParty("lato-OFL.txt")}`,
     `Geist Mono\n\n${thirdParty("geist-mono-OFL.txt")}`,
     heading("程式"),
     ...runtimePackages().map(packageNotice),

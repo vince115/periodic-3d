@@ -1,33 +1,35 @@
-import { CoffeeCup } from "./CoffeeCup";
+import { Coffee } from "lucide-react";
 
-export const COFFEE_URL = "https://buymeacoffee.com/vince115";
+export const SUPPORT_URL = "https://ko-fi.com/vince115";
 
 /**
- * Site footer with a "Buy me a coffee" button, following the author's
- * aisiwhale project: a plain link (no Buy Me a Coffee script, which would load
- * its code and font on every page), drawn in the service's style — bold Lato
- * and its cup — with brown/yellow colours on dark and yellow/white on light.
+ * Site footer. The support link matches the one on the author's blog
+ * (blog.vince115.workers.dev): a small outlined pill with a coffee cup that
+ * leads to Ko-fi. A plain link, so no Ko-fi script or font loads.
  */
 export function SiteFooter() {
   return (
     <footer className="site-footer" data-testid="site-footer">
       <div className="site-footer__inner">
-        <p className="flex items-baseline gap-3">
+        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-2">
           <span className="font-semibold text-white">Periodic 3D</span>
           <span className="text-xs text-slate-400">繁體中文互動式元素週期表</span>
           {/* The terms of the bopomofo data, the fonts and the libraries require these notices. */}
           <a href="/third-party-notices.txt" className="text-xs text-slate-400 underline-offset-2 hover:underline">
             授權聲明
           </a>
-        </p>
-        <div className="site-footer__coffee" data-testid="site-coffee">
-          <p className="text-xs text-slate-400">小額贊助，請我喝咖啡</p>
-          <a href={COFFEE_URL} target="_blank" rel="noopener noreferrer" className="coffee-button">
-            <CoffeeCup className="h-5 w-auto shrink-0" />
-            <span className="coffee-button__label">Buy me a coffee</span>
-            <span className="sr-only">（另開新分頁）</span>
+          <a
+            href={SUPPORT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="support-link"
+            data-testid="site-support"
+          >
+            <Coffee aria-hidden className="size-[13px] shrink-0" />
+            Buy me a coffee
+            <span className="sr-only">（Ko-fi，另開新分頁）</span>
           </a>
-        </div>
+        </p>
       </div>
     </footer>
   );

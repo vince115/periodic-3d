@@ -8,7 +8,7 @@ it("carries the licence of every library and font that reaches the browser", () 
   for (const name of ["react", "react-dom", "scheduler", "next", "three", "@react-three/fiber", "zustand", "lucide-react", "tailwindcss"]) {
     expect(text, name).toMatch(new RegExp(`^${name} \\d+\\.\\d+\\.\\d+（(MIT|ISC)）$`, "m"));
   }
-  expect(text.match(/SIL OPEN FONT LICENSE Version 1\.1/g)).toHaveLength(2);
+  expect(text.match(/SIL OPEN FONT LICENSE Version 1\.1/g)).toHaveLength(1);
   expect(text).not.toMatch(/^(sharp|vitest|eslint|@types\/)/m);
 });
 
