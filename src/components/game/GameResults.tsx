@@ -18,7 +18,7 @@ export function GameResults({ summary, onReplay, onChangeRange }: GameResultsPro
   const id = useId();
   return (
     <section className="game-results" aria-labelledby={`${id}-heading`}>
-      <h2 id={`${id}-heading`} className="game-results__heading">
+      <h2 id={`${id}-heading`} className="game-results__heading" tabIndex={-1} data-focus-target>
         完成！
       </h2>
       <div className="game-results__stats">

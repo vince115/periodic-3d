@@ -69,7 +69,7 @@ export function RangePicker({ initial, onStart }: RangePickerProps) {
 
   return (
     <section className="game-picker" aria-labelledby={`${id}-heading`}>
-      <h2 id={`${id}-heading`} className="game-picker__heading">
+      <h2 id={`${id}-heading`} className="game-picker__heading" tabIndex={-1} data-focus-target>
         選擇挑戰範圍
       </h2>
       <div role="tablist" aria-label="範圍的選法" className="game-tabs">

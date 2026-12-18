@@ -147,7 +147,7 @@ it("touch never drags", async () => {
   fireEvent.pointerDown(card(), { pointerType: "touch", clientX: 5, clientY: 5 });
   fireEvent.pointerUp(window, { pointerType: "touch", clientX: 50, clientY: 50 });
   expect(cardElement()).toBe(element);
-  expect(status().textContent).toBe("");
+  expect(status()).toHaveTextContent(`第一張：${element.nameZh}`); // no placement, right or wrong
 });
 
 it("results list the hardest elements and replay keeps the range", async () => {

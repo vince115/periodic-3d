@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ELEMENTS } from "@/data/elements";
 import { boardRows, elementsInRange, type GameRange } from "@/lib/game/range";
 import { sessionReducer, startSession, summarize, type Session } from "@/lib/game/session";
@@ -25,35 +25,71 @@ export function PeriodicTableGame({ random = Math.random, now = Date.now }: Peri
   const [range, setRange] = useState<GameRange | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const root = useRef<HTMLDivElement>(null);
+  /** Set when the player moves to another screen, so focus follows instead of dropping to the page. */
+  const screenChanged = useRef(false);
+  const screen = !session ? "pick" : session.finishedAt === null ? "play" : "results";
+
+  useEffect(() => {
+    if (!screenChanged.current) return;
+    screenChanged.current = false;
+    root.current
+      ?.querySelector<HTMLElement>("[data-focus-target], [data-game-board] [tabindex='0']")
+      ?.focus();
+  }, [screen, session?.startedAt]);
 
   if (!inBrowser) return <p className="game-loading">載入中…</p>;
 
+  const announce = (text: string) =>
+    // A no-break space makes a repeated message a change, so screen readers say it again.
+    setAnnouncement((previous) => (previous === text ? `${text}\u00a0` : text));
+  const nameOf = (n: number) => byNumber(n).nameZh;
+
   const begin = (next: GameRange) => {
+    const started = startSession(elementsInRange(next, ELEMENTS), random, now());
     saveRange(next);
     setRange(next);
-    setSession(startSession(elementsInRange(next, ELEMENTS), random, now()));
-    setAnnouncement("");
+    setSession(started);
+    announce(`第一張：${nameOf(started.deck[0])}`);
+    screenChanged.current = true;
   };
 
-  if (!session || !range) return <RangePicker initial={range ?? loadRange()} onStart={begin} />;
+  if (!session || !range) {
+    return (
+      <div ref={root}>
+        <RangePicker initial={range ?? loadRange()} onStart={begin} />
+      </div>
+    );
+  }
 
   if (session.finishedAt !== null) {
     return (
-      <GameResults summary={summarize(session)} onReplay={() => begin(range)} onChangeRange={() => setSession(null)} />
+      <div ref={root}>
+        <GameResults
+          summary={summarize(session)}
+          onReplay={() => begin(range)}
+          onChangeRange={() => {
+            setSession(null);
+            screenChanged.current = true;
+          }}
+        />
+      </div>
     );
   }
 
   const card = session.deck[0];
   const place = (cell: number) => {
     if (session.placed.includes(cell)) return;
-    const text = cell === card ? `放對了：${byNumber(card).nameZh}` : "位置不對";
-    // A no-break space makes a repeated message a change, so screen readers say it again.
-    setAnnouncement((previous) => (previous === text ? `${text}\u00a0` : text));
-    setSession(sessionReducer(session, { type: "place", cell, now: now() }));
+    const next = sessionReducer(session, { type: "place", cell, now: now() });
+    if (cell !== card) announce("位置不對");
+    else if (next.finishedAt !== null) announce(`放對了：${nameOf(card)}`);
+    else announce(`放對了：${nameOf(card)}。下一張：${nameOf(next.deck[0])}`);
+    if (next.finishedAt !== null) screenChanged.current = true;
+    setSession(next);
   };
 
   return (
-    <div className="game-play">
+    <div className="game-play" ref={root}>
       <GameBoard
         rows={boardRows(range)}
         placed={new Set(session.placed)}
@@ -68,8 +104,9 @@ export function PeriodicTableGame({ random = Math.random, now = Date.now }: Peri
           element={byNumber(card)}
           remaining={session.deck.length}
           onSkip={() => {
-            setAnnouncement("");
-            setSession(sessionReducer(session, { type: "skip" }));
+            const next = sessionReducer(session, { type: "skip" });
+            announce(`下一張：${nameOf(next.deck[0])}`);
+            setSession(next);
           }}
           onDrop={(x, y) => {
             const cell = cellAtPoint(x, y);

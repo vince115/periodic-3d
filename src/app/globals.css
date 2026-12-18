@@ -54,6 +54,7 @@
   --accent-soft-text: #669df1;
   --logo-text: #669df1;
   --warn-text: #fbc828;
+  --miss-text: #f87171;
   --success-text: #b3df72; /* ds-text-success */
   --success-bg: #28311b; /* ds-background-success */
   --warn-border: #fbc82866;
@@ -151,6 +152,7 @@
   --accent-soft-text: #1868db;
   --logo-text: #1868db;
   --warn-text: #9e4c00;
+  --miss-text: #dc2626;
   --success-text: #4c6b1f;
   --success-bg: #efffd6;
   --warn-border: #9e4c0066;
@@ -1906,6 +1908,10 @@ a.article__chip:hover {
 .game-placed {
   cursor: default;
 }
+/* Arrow keys scroll a focused cell only to the window edge: keep it above the sticky card. */
+[data-game-board] button {
+  scroll-margin-bottom: 9rem;
+}
 
 /* The card in hand stays in view at the bottom while the board scrolls. */
 .game-play {
@@ -1929,7 +1935,7 @@ a.article__chip:hover {
   color: var(--success-text);
 }
 .game-feedback[data-miss] {
-  color: #f87171;
+  color: var(--miss-text);
 }
 .game-card {
   display: flex;
