@@ -1725,3 +1725,133 @@ a.article__chip:hover {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
 }
+
+/* ------------------------------------------------------------------------ */
+/* Periodic table game (/game)                                               */
+/* ------------------------------------------------------------------------ */
+
+.game-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: var(--radius-control);
+  background: var(--brand);
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--brand-text);
+}
+.game-primary:hover:not(:disabled) {
+  background: var(--brand-hover);
+}
+.game-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.game-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-input);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.875rem;
+  color: var(--text-1);
+}
+.game-secondary:hover:not(:disabled) {
+  background: var(--hover-bg);
+}
+.game-primary:focus-visible,
+.game-secondary:focus-visible,
+.game-tab:focus-visible,
+.game-link-button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.game-link-button {
+  font-size: 0.8125rem;
+  color: var(--accent-text);
+}
+.game-link-button:disabled {
+  color: var(--text-4);
+}
+
+.game-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.game-picker__heading {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.game-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 0.25rem;
+  border-radius: var(--radius-control);
+  background: var(--neutral-bg);
+  padding: 0.25rem;
+}
+.game-tab {
+  border-radius: calc(var(--radius-control) - 2px);
+  padding: 0.35rem 0.9rem;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+.game-tab[aria-selected="true"] {
+  background: var(--surface-solid);
+  color: var(--text-strong);
+  font-weight: 600;
+}
+.game-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.game-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text-1);
+  cursor: pointer;
+}
+.game-option:has(input:checked) {
+  border-color: var(--accent-text);
+  background: var(--accent-bg);
+  color: var(--text-strong);
+}
+.game-option:has(input:focus-visible) {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.game-option__dot {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 9999px;
+  background: var(--cat);
+}
+.game-custom__status {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--text-2);
+}
+.game-picker__start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.game-picker__problem {
+  font-size: 0.8125rem;
+  color: var(--warn-text);
+}
