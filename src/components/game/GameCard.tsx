@@ -44,16 +44,30 @@ export function GameCard({ element, remaining, onSkip, onDrop }: GameCardProps) 
   };
 
   return (
-    <div className="game-card" data-testid="game-card" data-dragging={ghost ? "" : undefined} onPointerDown={startDrag}>
-      <div className="game-card__face">
-        <p className="game-card__name">{element.nameZh}</p>
-        <p className="game-card__bopomofo">{element.nameZhBopomofo}</p>
-        <p className="game-card__symbol" data-testid="game-card-symbol">
-          {element.symbol}
-        </p>
-        <p className="game-card__english" lang="en">
-          {element.name}
-        </p>
+    <div className="game-hand-card">
+      <div className="game-deck" data-testid="game-deck" data-stack={Math.min(remaining - 1, 2)}>
+        <div
+          key={element.number}
+          className="game-card"
+          data-testid="game-card"
+          data-dragging={ghost ? "" : undefined}
+          onPointerDown={startDrag}
+        >
+          <span aria-hidden="true" className="game-card__corner game-card__corner--top">
+            {element.symbol}
+          </span>
+          <p className="game-card__symbol" data-testid="game-card-symbol">
+            {element.symbol}
+          </p>
+          <p className="game-card__name">{element.nameZh}</p>
+          <p className="game-card__bopomofo">{element.nameZhBopomofo}</p>
+          <p className="game-card__english" lang="en">
+            {element.name}
+          </p>
+          <span aria-hidden="true" className="game-card__corner game-card__corner--bottom">
+            {element.symbol}
+          </span>
+        </div>
       </div>
       <div className="game-card__side">
         <span className="game-card__remaining">剩 {remaining} 張</span>
