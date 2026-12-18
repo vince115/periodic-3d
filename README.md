@@ -66,4 +66,11 @@ wrangler.jsonc、tools/deploy   Cloudflare 部署設定與獨立安裝的 Wrangl
 
 ## 授權
 
-專案尚未選定授權，原創內容保留所有權利。照片、資料、字型與套件依各自的條款授權，見 [docs/licenses.md](docs/licenses.md)。
+程式碼採用 [MIT 授權](LICENSE)。
+
+MIT 授權不包含以下內容：
+
+- **第三方素材**：照片（`public/images/`）、化學資料（`data-sources/` 內的外部來源）、字型與套件，依各自的條款授權。
+- **原創文字**：導讀、元素故事、元素簡介與照片說明，保留所有權利。
+
+詳見 [docs/licenses.md](docs/licenses.md)。

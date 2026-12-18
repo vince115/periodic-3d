@@ -2,6 +2,7 @@
   "name": "periodic-3d",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "homepage": "https://periodic-3d.vince115.workers.dev",
   "scripts": {
     "dev": "next dev",
