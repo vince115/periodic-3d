@@ -24,7 +24,8 @@ import {
 
 /** What a cell needs from the grid: its place, and the roving-focus wiring. */
 export interface GridCellProps {
-  "data-cell": number;
+  /** "row-column": where the cell is, never which element it holds. */
+  "data-pos": string;
   style: CSSProperties;
   tabIndex: 0 | -1;
   onFocus: () => void;
@@ -82,7 +83,7 @@ export function GameGrid({ rows, label, renderCell }: GameGridProps) {
         setFocusNumber(next.element.number);
         event.currentTarget
           .closest<HTMLElement>(".periodic-grid")
-          ?.querySelector<HTMLElement>(`[data-cell="${next.element.number}"]`)
+          ?.querySelector<HTMLElement>(`[data-pos="${next.row}-${next.column}"]`)
           ?.focus();
       }
     },
@@ -123,7 +124,7 @@ export function GameGrid({ rows, label, renderCell }: GameGridProps) {
           ))}
           {cells.map((cell) =>
             renderCell(cell, {
-              "data-cell": cell.element.number,
+              "data-pos": `${cell.row}-${cell.column}`,
               style: {
                 gridRow: gridRow(cell.row),
                 gridColumn: cell.column + 1,
