@@ -2,7 +2,7 @@
 
 盤點日期：2026-12-17，條款讀自各來源的官方頁面。本文件整理事實與選項，不是法律意見。
 
-網站隨附的聲明：[`/third-party-notices.txt`](https://periodic-3d.vince115.workers.dev/third-party-notices.txt)，建置時自動產生，頁尾「授權聲明」可開啟。
+網站隨附的聲明：[`/third-party-notices.txt`](https://periodic.nanguado.com/third-party-notices.txt)，建置時自動產生，頁尾「授權聲明」可開啟。
 
 ## 原創與第三方
 
