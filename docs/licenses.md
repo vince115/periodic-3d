@@ -8,14 +8,14 @@
 
 | 內容 | 位置 | 歸屬 |
 | --- | --- | --- |
-| 程式碼、樣式、測試、腳本 | `src/`、`scripts/`、`tests/`、`.github/` | 原創（含 AI 協作） |
-| 導讀、故事、元素簡介、照片說明 | `src/content/`、`data-sources/elements-zh-tw.json`、`element-image-curation.json` | 原創文字，參考文獻只作引用 |
+| 程式碼、樣式、測試、腳本 | `src/`、`scripts/`、`tests/`、`.github/` | 原創（含 AI 協作），MIT |
+| 導讀、故事、元素簡介、照片說明 | `src/content/`、`data-sources/elements-zh-tw.json`、`element-image-curation.json` | 原創文字，保留所有權利；參考文獻只作引用 |
 | 分類規則與文件 | `data-sources/element-classification.json`、`docs/` | 原創整理 |
 | 元素照片 | `public/images/elements/` | **第三方**，逐張授權 |
 | 化學資料 | `data-sources/` 其餘檔案，以及由它們產生的 `public/data/elements.json` 部分欄位 | **第三方**，見下表 |
 | 字型、套件 | 建置時下載；`third-party/` 是其授權全文 | **第三方** |
 
-目前沒有 `LICENSE` 檔。公開在 GitHub 上只讓他人可以瀏覽與 fork，不等於允許使用、修改或散布原創內容。
+原創程式碼自 2026-12-18 起採用 [MIT 授權](../LICENSE)。原創文字不在 MIT 範圍內，仍保留所有權利；第三方內容依各自的條款。
 
 ## 化學資料
 
@@ -66,7 +66,9 @@
 - **國家教育研究院的標示**：注音與同音字原本沒有依條款標示。
 - **鈽照片的 LANL 聲明**：照片下方的「Attribution」現在連到聲明全文。
 
-## 程式碼授權方案（由 Owner 決定）
+## 程式碼授權方案
+
+Owner 於 2026-12-18 選擇 MIT。以下是當時的比較。
 
 | | MIT | Apache-2.0 | 保留所有權利 |
 | --- | --- | --- | --- |
@@ -78,9 +80,7 @@
 | 收回 | 已散布的版本無法收回 | 同左 | 之後仍可改為開源 |
 | 適合 | 希望被廣泛使用，條文最短 | 希望有明確的專利與貢獻條款 | 尚未決定，或想保留商業選擇 |
 
-無論選哪一種，都還要決定兩件事：
+選定 MIT 後的處理：
 
-1. **文章與簡介**是否一起授權。MIT 與 Apache-2.0 是為程式設計的；文字常另用 CC BY 4.0、CC BY-SA 4.0，或保留所有權利。
-2. **排除第三方素材**。建議在 `LICENSE` 旁寫明：「`public/images/`、`third-party/` 與 `data-sources/` 的第三方資料不在此授權範圍，見 docs/licenses.md」。
-
-在 Owner 決定之前，不加入 `LICENSE`，現況等同保留所有權利。
+1. **排除第三方素材**：`LICENSE` 保持 MIT 原文，方便工具辨識；適用範圍寫在 README 的「授權」一節。
+2. **文章與簡介**：沒有一起授權，保留所有權利。若要開放，文字常用 CC BY 4.0 或 CC BY-SA 4.0。
